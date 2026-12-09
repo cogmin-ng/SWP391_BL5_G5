@@ -1,0 +1,59 @@
+.pad {
+  display: block;
+  aspect-ratio: 1;
+  width: min(100%, 480px);
+  height: auto;
+  touch-action: none;
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  margin: 0 auto;
+}
+.tools {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--s3);
+  padding: var(--s4) 0;
+}
+.center {
+  text-align: center;
+}
+.feedback {
+  min-height: 44px;
+  color: var(--primary);
+}
+.guidePath, .activeGuide {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.guidePath { opacity: .18; }
+.activeGuide {
+  opacity: .65;
+  stroke-dasharray: 1;
+  animation: draw-guide 1.15s ease-out both;
+}
+.guideDot {
+  fill: var(--primary);
+  stroke: var(--surface);
+  stroke-width: .7;
+}
+.guideNumber {
+  fill: var(--surface);
+  font-size: 4px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.guideInstruction {
+  color: var(--primary);
+  font-size: 14px;
+  margin: var(--s2) 0 var(--s3);
+}
+@keyframes draw-guide {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}

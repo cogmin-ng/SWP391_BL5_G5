@@ -1,0 +1,47 @@
+.sessionBar {
+  position: sticky;
+  top: var(--workspace-top-offset, 0px);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 64px;
+  gap: var(--s3);
+  padding: var(--s2) var(--s4);
+  background: var(--sage);
+  border: 1px solid var(--border);
+  border-radius: var(--r-button);
+}
+.sessionBar small, .sessionBar strong {
+  display: block;
+}
+.sessionBar p {
+  margin: 0;
+  flex-shrink: 0;
+  text-align: right;
+  font-size: 12px;
+}
+.sessionBar p strong {
+  color: var(--primary);
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+.question, .sessionBar ~ div :focus {
+  scroll-margin-top: 100px;
+}
+.passage {
+  white-space: pre-line;
+  padding: var(--s4);
+  background: var(--canvas);
+  border-radius: var(--r-input);
+  margin-bottom: var(--s4);
+}
+.sections {
+  display: grid;
+  gap: var(--s2);
+  margin-bottom: var(--s4);
+}
+.sections button {
+  justify-content: flex-start;
+  text-align: left;
+}

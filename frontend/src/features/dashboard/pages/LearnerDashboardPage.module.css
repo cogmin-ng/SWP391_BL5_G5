@@ -1,0 +1,46 @@
+.study {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: var(--s6);
+}
+.review {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--sage);
+  padding: var(--s8);
+}
+.review h2, .review p {
+  margin-bottom: var(--s2);
+}
+.review p {
+  margin-bottom: var(--s4);
+}
+.count, .goal {
+  display: block;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  color: var(--primary);
+}
+.count {
+  font-size: clamp(44px, 6vw, 72px);
+}
+.goal {
+  font-size: 32px;
+  margin-block: var(--s4);
+}
+.glyph {
+  position: absolute;
+  z-index: -1;
+  inset: auto var(--s6) 0 auto;
+  font: clamp(72px, 9vw, 144px)/1.1 var(--font-jp);
+  color: color-mix(in srgb, var(--primary) 14%, var(--sage));
+}
+@media (max-width: 767px) {
+  .study {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .review {
+    padding: var(--s6);
+  }
+}

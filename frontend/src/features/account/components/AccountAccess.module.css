@@ -1,0 +1,156 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
+  min-height: calc(100svh - 72px);
+  background: var(--surface);
+}
+.formSide,
+.studySide {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  padding: var(--s12) clamp(24px, 5vw, 72px);
+}
+.formContent {
+  width: min(100%, 392px);
+}
+.heading {
+  margin-bottom: var(--s8);
+}
+.heading h1 {
+  font-size: clamp(30px, 4vw, 40px);
+  margin-bottom: var(--s3);
+}
+.heading p {
+  color: var(--muted);
+  margin: 0;
+}
+.formContent > button,
+.formContent > form > button[type="submit"] {
+  width: 100%;
+  min-height: 48px;
+}
+.forgot,
+.switch a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 650;
+}
+.passwordToggle {
+  height: 44px;
+  min-width: 48px;
+  padding: 0 var(--s2);
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  font-size: 14px;
+  font-weight: 650;
+}
+.passwordToggle:hover {
+  background: var(--sage);
+  border-radius: var(--r-input);
+}
+.divider {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  margin: var(--s6) 0 var(--s4);
+  color: var(--muted);
+  font-size: 13px;
+}
+.divider::before,
+.divider::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: var(--border);
+}
+.mock,
+.switch {
+  text-align: center;
+  color: var(--muted);
+}
+.mock {
+  margin: var(--s2) 0 0;
+  font-size: 12px;
+}
+.switch {
+  margin: var(--s4) 0 0;
+  font-size: 14px;
+}
+.studySide {
+  background:
+    radial-gradient(ellipse at 14% 10%, var(--primary), transparent 70%),
+    var(--text);
+  color: var(--canvas);
+}
+.studyContent {
+  width: min(100%, 432px);
+}
+.preview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(12px, 3vw, 32px);
+  margin: 0 0 var(--s8);
+  padding: clamp(12px, 3vw, 24px);
+  color: var(--text);
+  background: var(--canvas);
+  border-radius: var(--r-card);
+  box-shadow: 0 24px 64px color-mix(in srgb, var(--text) 68%, transparent);
+}
+.paper {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 1px solid var(--border);
+  border-radius: var(--r-input);
+  background:
+    linear-gradient(var(--border) 1px, transparent 1px) center top / 100% 50%,
+    linear-gradient(90deg, var(--border) 1px, transparent 1px) left center / 50% 100%,
+    var(--surface);
+  font-size: clamp(52px, 8vw, 104px);
+  line-height: 1;
+  color: var(--primary);
+}
+.level {
+  width: fit-content;
+  padding: var(--s1) var(--s2);
+  border-radius: var(--r-input);
+  background: var(--sage);
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 700;
+}
+.reading {
+  display: block;
+  margin-block: var(--s2) var(--s1);
+  font-size: clamp(16px, 1.9vw, 23px);
+  font-weight: 700;
+}
+.studyContent h2 {
+  font-size: clamp(27px, 3vw, 40px);
+  line-height: 1.2;
+  margin-bottom: var(--s3);
+  text-wrap: balance;
+}
+.studyContent > p {
+  color: var(--sage);
+  margin: 0;
+}
+@media (max-width: 767px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: calc(100svh - 69px);
+  }
+  .formSide {
+    padding: var(--s8) var(--s6);
+  }
+  .studySide {
+    display: none;
+  }
+}
+.sessionOption { margin-bottom: var(--s2); }
+.sessionOption small { color: var(--muted); }

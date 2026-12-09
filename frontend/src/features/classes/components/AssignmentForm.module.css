@@ -1,0 +1,11 @@
+.choices {
+  max-height: 270px;
+  overflow: auto;
+  padding: var(--s2) var(--s3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-input);
+  background: var(--canvas);
+  overscroll-behavior: contain;
+}
+.choices:focus-visible { outline-offset: 2px; }
+.summary { color: var(--muted); font-size: 14px; margin: var(--s2) 0 0; }

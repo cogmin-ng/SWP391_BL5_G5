@@ -1,0 +1,131 @@
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s2);
+  margin-bottom: var(--s4);
+  min-width: 0;
+}
+.field label {
+  font-size: 15px;
+  font-weight: 600;
+}
+.control {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: var(--s2) var(--s3);
+  border: 1px solid var(--border-control);
+  border-radius: var(--r-input);
+  background: var(--surface);
+  transition: border-color var(--duration), background var(--duration);
+}
+.control:hover:not(:disabled) {
+  border-color: var(--primary);
+}
+.control[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+.control:disabled {
+  background: var(--canvas);
+  color: var(--muted);
+}
+.select {
+  position: relative;
+}
+.select .control {
+  appearance: none;
+  padding-inline-end: 44px;
+  cursor: pointer;
+}
+.select::after {
+  content: "";
+  position: absolute;
+  inset: 50% 17px auto auto;
+  border-right: 2px solid var(--primary);
+  border-bottom: 2px solid var(--primary);
+  width: 7px;
+  height: 7px;
+  transform: translateY(-72%) rotate(45deg);
+  pointer-events: none;
+}
+@supports (appearance: base-select) and selector(::picker(select)) {
+  .select .control, .select .control::picker(select) {
+    appearance: base-select;
+  }
+  .select .control::picker-icon { display: none; }
+  .select .control::picker(select) {
+    margin-top: var(--s1);
+    padding: var(--s1);
+    border: 1px solid var(--border-control);
+    border-radius: var(--r-input);
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow-dialog);
+  }
+  .select option {
+    min-height: 40px;
+    padding: var(--s2) var(--s3);
+    border-radius: var(--r-input);
+  }
+  .select option:hover, .select option:focus, .select option:checked {
+    background: var(--sage);
+    color: var(--primary);
+  }
+}
+@media (forced-colors: active) {
+  .select .control {
+    appearance: auto;
+  }
+  .select::after {
+    display: none;
+  }
+}
+.labelRow,
+.controlRow {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.labelRow {
+  justify-content: space-between;
+}
+.controlRow {
+  background: var(--surface);
+  border: 1px solid var(--border-control);
+  border-radius: var(--r-input);
+  padding-inline-end: var(--s1);
+}
+.controlRow .control {
+  flex: 1;
+  border: 0;
+}
+.controlRow:has(.control:focus-visible) {
+  outline: 3px solid var(--primary);
+  outline-offset: 4px;
+}
+.controlRow .control:focus-visible {
+  outline: none;
+}
+textarea.control {
+  min-height: 120px;
+  resize: vertical;
+}
+.hint {
+  font-size: 12px;
+  color: var(--muted);
+}
+.error {
+  font-size: 12px;
+  color: var(--danger);
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  min-height: 44px;
+}
+.check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--primary);
+}

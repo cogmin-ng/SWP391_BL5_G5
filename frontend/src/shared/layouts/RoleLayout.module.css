@@ -1,0 +1,391 @@
+.shell {
+  min-height: 100dvh;
+  --sidebar-width: 240px;
+}
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--sidebar-width);
+  background: color-mix(in srgb, var(--sage) 38%, var(--surface));
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: var(--s6) var(--s4);
+  overflow-y: auto;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s3);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--text);
+  line-height: 1.2;
+}
+.brand small {
+  display: block;
+  margin-top: var(--s1);
+  font-weight: 500;
+  color: var(--muted);
+}
+.logo, .avatar {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  background: var(--sage);
+  border-radius: var(--r-button);
+  color: var(--primary);
+}
+.logo {
+  font: 24px var(--font-jp);
+}
+.avatar {
+  border-radius: 50%;
+  font-weight: 700;
+}
+.desktopBrand {
+  margin: 0 var(--s2) var(--s6);
+}
+.navGroup {
+  padding-bottom: var(--s3);
+}
+.navGroup + .navGroup {
+  border-top: 1px solid var(--border);
+  padding-top: var(--s3);
+}
+.groupLabel {
+  margin: 0 var(--s3) var(--s1);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 650;
+}
+.nav {
+  display: grid;
+  gap: var(--s1);
+}
+.nav a {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  min-height: 42px;
+  padding: var(--s2) var(--s3);
+  border-radius: var(--r-button);
+  text-decoration: none;
+  color: var(--text);
+  font-size: 15px;
+  transition: background var(--duration);
+}
+.nav a:hover {
+  background: color-mix(in srgb, var(--sage) 65%, var(--surface));
+}
+.nav a[aria-current="page"], .nav a[aria-current="location"] {
+  background: var(--sage);
+  color: var(--primary);
+  font-weight: 700;
+  box-shadow: inset 3px 0 var(--primary);
+}
+.nav a svg {
+  flex: none;
+  color: var(--primary);
+}
+.bottom {
+  border-top: 1px solid var(--border);
+  padding-top: var(--s3);
+  margin-top: auto;
+}
+.main {
+  margin-left: var(--sidebar-width);
+  min-width: 0;
+}
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s4);
+  min-height: 72px;
+  padding: var(--s3) var(--s8);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.workspaceBar {
+  position: fixed;
+  top: 0;
+  left: var(--sidebar-width);
+  right: 0;
+  z-index: 4;
+  height: var(--workspace-header-height);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-areas: "workspace shortcuts account";
+}
+.shell:has(.workspaceBar) {
+  --workspace-header-height: 72px;
+  --breadcrumb-height: 44px;
+  --workspace-top-offset: calc(var(--workspace-header-height) + var(--breadcrumb-height));
+}
+.main:has(> .workspaceBar) {
+  padding-top: var(--workspace-top-offset);
+  background:
+    radial-gradient(ellipse at 87% 5%, color-mix(in srgb, var(--sage) 80%, transparent), transparent 32rem),
+    radial-gradient(circle at 50% 100%, transparent 12px, color-mix(in srgb, var(--primary) 5%, transparent) 13px, transparent 14px) 0 0 / 29px 15px,
+    var(--canvas);
+}
+:global(html):has(.workspaceBar) {
+  scroll-padding-top: 132px;
+}
+.topWorkspace {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+.desktopWorkspace {
+  grid-area: workspace;
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+.desktopWorkspace .sidebarToggle {
+  width: 44px;
+  padding-inline: 0;
+}
+.account {
+  grid-area: account;
+  justify-self: end;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  text-align: right;
+  font-size: 14px;
+}
+.shortcuts {
+  grid-area: shortcuts;
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  padding-inline: var(--s3);
+}
+.shortcuts a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  width: 44px;
+  min-height: 44px;
+  border-radius: var(--r-input);
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.shortcuts a span { display: none; }
+.accountName { min-width: 0; }
+.accountName strong, .accountName span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.shortcuts a:hover, .shortcuts a[aria-current="page"] {
+  background: var(--sage);
+}
+.accountName span {
+  display: block;
+  color: var(--primary);
+  font-size: 12px;
+}
+.content {
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: var(--s8);
+}
+.content {
+  padding-block: var(--s8);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s6);
+}
+.content:focus:not(:target) {
+  outline: none;
+}
+.content > header {
+  margin-bottom: 0;
+}
+.breadcrumb {
+  position: fixed;
+  inset: var(--workspace-header-height) 0 auto var(--sidebar-width);
+  height: var(--breadcrumb-height);
+  z-index: 3;
+  background: var(--canvas);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: none;
+  font-size: 13px;
+  color: var(--muted);
+}
+.breadcrumb ol {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  list-style: none;
+  width: max-content;
+  min-width: min(100%, 1280px);
+  max-width: 1280px;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 0 var(--s8);
+  white-space: nowrap;
+}
+.breadcrumb li, .breadcrumb li > a, .breadcrumb li > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.breadcrumb a { text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+.breadcrumb [aria-current] { color: var(--text); font-weight: 650; }
+.shell:not(.guestPublic) .main {
+  padding-bottom: 64px;
+}
+.guestPublic .main {
+  background:
+    radial-gradient(ellipse at 84% 9%, #f1dadd88 0, transparent 38%),
+    radial-gradient(ellipse at 9% 30%, #e3ebdc 0, transparent 40%),
+    var(--canvas);
+}
+.compact, .menuButton {
+  display: none;
+}
+.skip {
+  position: fixed;
+  left: var(--s4);
+  top: var(--s4);
+  z-index: 10;
+  background: var(--surface);
+  padding: var(--s3);
+  transform: translateY(-200%);
+}
+.skip:focus {
+  transform: none;
+}
+.public .main, .auth .main, .authSplit .main, .session .main {
+  margin-left: 0;
+}
+.authSplit .content {
+  max-width: none;
+  padding: 0;
+  gap: 0;
+}
+.homeLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.homeLink:hover {
+  text-decoration: underline;
+}
+.auth .content {
+  max-width: 560px;
+  padding-top: var(--s12);
+}
+.publicNav {
+  display: flex;
+  align-items: center;
+  gap: var(--s1) var(--s3);
+  flex-wrap: wrap;
+}
+.publicNav a:not(:last-child) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 44px;
+  padding-inline: var(--s1);
+  font-size: 15px;
+  text-decoration: none;
+}
+.publicNav a[aria-current="page"] {
+  font-weight: 700;
+  text-decoration: underline;
+}
+@media (min-width: 768px) {
+  .sidebarHidden .sidebar {
+    display: none;
+  }
+  .sidebarHidden .main {
+    margin-left: 0;
+  }
+  .sidebarHidden .workspaceBar { left: 0; }
+  .sidebarHidden .breadcrumb { left: 0; }
+}
+@media (max-width: 1024px) {
+  .content, .topbar {
+    padding-inline: var(--s6);
+  }
+  .breadcrumb ol { padding-inline: var(--s6); }
+}
+@media (max-width: 767px) {
+  .sidebar {
+    display: none;
+    position: static;
+    width: auto;
+    padding: var(--s4);
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .main {
+    margin-left: 0;
+  }
+  .content, .topbar {
+    padding-inline: var(--s4);
+  }
+  .breadcrumb { left: 0; }
+  .breadcrumb ol { padding-inline: var(--s4); }
+  .content, .auth .content {
+    padding-block: var(--s6);
+  }
+  .topbar {
+    flex-wrap: wrap;
+    min-height: 64px;
+  }
+  .workspaceBar {
+    left: 0;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "brand menu" "shortcuts shortcuts";
+    gap: var(--s1) var(--s3);
+  }
+  .shell:has(.workspaceBar) { --workspace-header-height: 116px; }
+  .workspaceBar .compact { grid-area: brand; }
+  .workspaceBar .menuButton { grid-area: menu; justify-self: end; }
+  .workspaceBar .account { display: none; }
+  :global(html):has(.workspaceBar) { scroll-padding-top: 176px; }
+  .compact, .menuButton {
+    display: inline-flex;
+  }
+  .open .sidebar {
+    display: flex;
+  }
+  .desktopBrand, .desktopWorkspace, .accountName, .avatar {
+    display: none;
+  }
+  .shortcuts { border-right: 0; padding-right: 0; }
+  .menuButton {
+    min-height: 44px;
+    padding: var(--s2) var(--s3);
+    border: 1px solid var(--border);
+    border-radius: var(--r-button);
+    background: var(--surface);
+    color: var(--primary);
+    font-weight: 600;
+  }
+  .publicNav {
+    width: 100%;
+  }
+  .topbar .brand {
+    font-size: 17px;
+  }
+}

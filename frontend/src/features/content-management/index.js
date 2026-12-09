@@ -1,0 +1,9 @@
+export { DictionaryManagementPage } from "./pages/DictionaryManagementPage.jsx";
+export { DictionaryEditorPage } from "./pages/DictionaryEditorPage.jsx";
+export { TopicManagementPage } from "./pages/TopicManagementPage.jsx";
+export { QuestionBankPage } from "./pages/QuestionBankPage.jsx";
+export { QuestionEditorPage } from "./pages/QuestionEditorPage.jsx";
+export { ExamManagementPage } from "./pages/ExamManagementPage.jsx";
+export { ExamEditorPage } from "./pages/ExamEditorPage.jsx";
+export { GrammarManagementPage } from "./pages/GrammarManagementPage.jsx";
+export { GrammarVersionEditorPage } from "./pages/GrammarVersionEditorPage.jsx";
