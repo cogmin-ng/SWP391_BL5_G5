@@ -1,0 +1,47 @@
+[
+  {
+    "path": "C:\\Users\\ADMIN\\Documents\\FPT University\\FALL26\\SWP_BL5\\use_case_spec.md",
+    "sha256": "b316aace63df37753a3bfa0f9ce60eba32611de1e7053381bd4d4365ef7cd365",
+    "read": "complete; duplicate UC appendix compared line-for-line with read source"
+  },
+  {
+    "path": "C:\\Users\\ADMIN\\Documents\\FPT University\\FALL26\\SWP_BL5\\screen_list_and_flow.md",
+    "sha256": "b1af2c2f6a8a6f40c827943425c0376df178a4594e1ad7e804e9fadc2c2c7189",
+    "read": "complete; duplicate UC appendix compared line-for-line with read source"
+  },
+  {
+    "path": "C:\\Users\\ADMIN\\Documents\\FPT University\\FALL26\\SWP_BL5\\screen_specification_rebuild.md",
+    "sha256": "d19e49f53a812f11e19fcdccfa84d53495dbd62dce68a68a74d93f59e0233b28",
+    "read": "complete; duplicate UC appendix compared line-for-line with read source"
+  },
+  {
+    "path": "C:\\Users\\ADMIN\\Documents\\FPT University\\FALL26\\SWP_BL5\\component.md",
+    "sha256": "08edfda322948a620a580f33fbaa95c691b8f538783b46b5f99ffc61b2ccb040",
+    "read": "complete; duplicate UC appendix compared line-for-line with read source"
+  },
+  {
+    "path": "C:\\Users\\ADMIN\\Documents\\FPT University\\FALL26\\SWP_BL5\\react_source_structure_standards.md",
+    "sha256": "11be33c8a35be83cdf221fcccda3f56b5c426bb3c7f0b0ef8925a89bceab3887",
+    "read": "complete; duplicate UC appendix compared line-for-line with read source"
+  },
+  {
+    "path": "C:\\Users\\ADMIN\\Documents\\FPT University\\FALL26\\SWP_BL5\\ui_ux_readiness_review.md",
+    "sha256": "69c722bf44446764025585e86e294ce4c27c9c0ddfc0b3a12b183d6586857fa1",
+    "read": "complete; duplicate UC appendix compared line-for-line with read source"
+  },
+  {
+    "path": "C:\\Users\\ADMIN\\Documents\\FPT University\\FALL26\\SWP_BL5\\UI_UX\\uiux_generation_spec.md",
+    "sha256": "ed2a29e85753554f9c43bf6791609e87d523d2a9ff6ad9b50dcc3ad102f207b6",
+    "read": "complete; duplicate UC appendix compared line-for-line with read source"
+  },
+  {
+    "path": "C:\\Users\\ADMIN\\Documents\\FPT University\\FALL26\\SWP_BL5\\UI_UX\\DESIGN.md",
+    "sha256": "7d181a74241989be3948d760b154aca9d3e1e12bd3b74cd752a8f43af00f8eae",
+    "read": "complete; duplicate UC appendix compared line-for-line with read source"
+  },
+  {
+    "path": "C:\\Users\\ADMIN\\Documents\\FPT University\\FALL26\\SWP_BL5\\Đặc tả requirement - Ứng dụng học tiếng Nhật JLPT N5-N4 (SWP391-G6).md",
+    "sha256": "499c983523c4a918fac05517e996d3ca2e13f25e92a77fc39647ad4419e37cb2",
+    "read": "complete"
+  }
+]
