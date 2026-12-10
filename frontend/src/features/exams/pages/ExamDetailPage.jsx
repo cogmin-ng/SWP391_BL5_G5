@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useResource } from "../../../shared/hooks/useResource.js";
 import { useGateway } from "../../../shared/hooks/GatewayContext.js";
@@ -21,11 +21,29 @@ export function ExamDetailPage() {
   const navigate = useNavigate();
   const [mode, setMode] = useState("practice");
   const [abandon, setAbandon] = useState(null);
+  const startKeys = useRef(new Map());
   const action = useAction();
   const exam = r.data;
   const current = exam?.attempts.find(
     (t) => t.mode === mode && t.status === "IN_PROGRESS",
   );
+  function startOrContinue() {
+    if (current) {
+      navigate(`/exam/session?attempt=${current.id}`);
+      return;
+    }
+    const key = `${id}:${mode}`;
+    const idempotencyKey =
+      startKeys.current.get(key) || crypto.randomUUID();
+    startKeys.current.set(key, idempotencyKey);
+    action.run(
+      () => gateway.startExam({ examId: id, mode, idempotencyKey }),
+      (attempt) => {
+        startKeys.current.delete(key);
+        navigate(`/exam/session?attempt=${attempt.id}`);
+      },
+    );
+  }
   return (
     <>
       <PageHeader title={exam?.title || "Thông tin đề thi"}>
@@ -75,12 +93,7 @@ export function ExamDetailPage() {
             <Button
               disabled={exam.status !== "PUBLISHED" && !current}
               isBusy={action.busy}
-              onClick={() =>
-                action.run(
-                  () => gateway.startExam({ examId: id, mode }),
-                  (t) => navigate(`/exam/session?attempt=${t.id}`),
-                )
-              }
+              onClick={startOrContinue}
             >
               {current ? "Tiếp tục lượt đang làm" : "Bắt đầu lượt mới"}
             </Button>

@@ -20,6 +20,7 @@ export function ExamSessionPage() {
   const [cursor, setCursor] = useState({ section: 0, index: 0 });
   const [abandon, setAbandon] = useState(false);
   const [reportId, setReportId] = useState(null);
+  const submitKeys = useRef(new Map());
   const question = useRef(null);
   const previousQuestion = useRef(null);
   const action = useAction();
@@ -134,8 +135,25 @@ export function ExamSessionPage() {
                 <Button
                   isBusy={action.busy}
                   onClick={() => action.run(
-                    () => gateway.submitSection(t.id, t.section),
-                    () => setCursor({ section: timed ? currentSection + 1 : currentSection, index: 0 }),
+                    () => {
+                      const key = `${t.id}:${t.mode}:${t.section}`;
+                      const idempotencyKey =
+                        submitKeys.current.get(key) || crypto.randomUUID();
+                      submitKeys.current.set(key, idempotencyKey);
+                      return gateway.submitSection(t.id, t.section, {
+                        mode: t.mode,
+                        idempotencyKey,
+                      });
+                    },
+                    () => {
+                      submitKeys.current.delete(
+                        `${t.id}:${t.mode}:${t.section}`,
+                      );
+                      setCursor({
+                        section: timed ? currentSection + 1 : currentSection,
+                        index: 0,
+                      });
+                    },
                   )}
                 >
                   {timed && t.section < t.sections.length - 1 ? "Nộp phần và tiếp tục" : "Nộp đề"}
