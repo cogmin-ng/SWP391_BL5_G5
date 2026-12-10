@@ -35,7 +35,7 @@ frontend/                         React + Vite, chạy mock hoặc API (VITE_DAT
 | Vòng | Trạng thái |
 |---|---|
 | 0. Requirement v1.3 | Xong, đóng băng |
-| 1. Hiến pháp, AGENTS.md, CLAUDE.md | Nháp, chờ nhóm duyệt |
+| 1. Hiến pháp, AGENTS.md, CLAUDE.md | Xong: hiến pháp 1.0.0, merge qua PR #4 |
 | 1. CSDL (`specs/001-database`) | Xong thiết kế; migration và 107 ca test ràng buộc chạy PASS trên máy. Chưa deploy |
 | 2. OpenAPI chung 5 luồng | Tiếp theo |
 | 3. Khung backend Spring Boot | Sau OpenAPI |
