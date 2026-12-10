@@ -1,6 +1,23 @@
 # Khoảng trống và quyết định còn mở
 
-UI/mock đã triển khai; production integration chưa triển khai; người dùng chưa duyệt.
+UI/mock đã triển khai. BF-04 API gateway và các service đã được bổ sung; API chưa nghiệm thu end-to-end do Backend/auth và contract gaps.
+
+## BF-04 API readiness
+
+Mock mode vẫn là mặc định và các mock fixtures/scenarios/implementations được giữ nguyên. API mode có transport và feature services theo endpoint trong `API_SPEC_BF04_Updated.md`; lỗi API không chuyển sang mock. Auth chưa được tích hợp nên request có quyền bảo vệ cần auth provider thật. Không tuyên bố API mode đã nghiệm thu end-to-end.
+
+API gateway đang gọi những thao tác có request mapping rõ: tạo lượt thi (Idempotency-Key), lưu đáp án, bỏ lượt, publish/archive/delete exam hoặc grammar version, và moderation hide/take-down/restore với reason. Các API service giữ response JSON nguyên dạng; không dựng DTO suy đoán.
+
+Các trạng thái `BLOCKED / NEEDS_CONFIRMATION`:
+
+- Danh sách/chi tiết CMS, exam, attempt, result/history và review queue: response schema chưa đủ để ánh xạ sang UI contracts.
+- Lưu grammar: chưa chốt request/response phối hợp study item, grammar version, examples và exercises; chưa rõ version number.
+- Question/group/exam editing: chưa đủ enum/schema cho section, question type, option numbering, media keys, section ordering và response IDs.
+- Submit timed section: `sectionCode` enum chưa có; timeout, timer response đầy đủ và idempotency behavior qua reload cần xác nhận. Đồng hồ API chưa nối vì GET attempt DTO chưa đủ schema.
+- Bắt đầu đề từ bài giao: ngoài BF-04; API mode chặn vì request `/exam-attempts` đã nêu không có `assignment_id`.
+- Review: request có `review_note`, nhưng UI hiện không thu ghi chú.
+- BF-02 grammar `POST /practice-attempts`: cần chốt liệu request gửi đáp án để server chấm hay `is_passed`. BF-04 exam practice dùng `POST /exam-attempts/{attemptId}/submit` theo mục 2.14.3.
+- Learner grammar exercise và mastery thuộc BF-02, cố ý không nối trong phạm vi này.
 
 Phạm vi nguồn: 73 FR,81 UC,67 UI unit,57 nhóm component. Test suite là mẫu rủi ro và route rendering, không có chứng nhận phủ từng nhánh của toàn bộ 73 FR/81 UC. Mỗi UC gắn màn hình trong screen specification; tra UI ID ở screen-coverage.md, luồng ở screen-flow-review.md. Chưa có nghiệm thu nghiệp vụ hoặc browser E2E đầy đủ.
 

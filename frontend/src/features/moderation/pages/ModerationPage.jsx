@@ -266,7 +266,7 @@ export function ModerationPage() {
         <ActionConfirmationDialog
           title="Xác nhận hậu kiểm"
           description="Kiểm lại vòng đời và quyền Admin, ghi nhật ký và thông báo. Đề trong bài giao OPEN bị gỡ không tự đóng bài."
-          reasonRequired={["hide", "flag"].includes(confirm.action)}
+          reasonRequired={["hide", "flag", "restore"].includes(confirm.action)}
           onConfirm={(reason) => gateway.moderate({ ...confirm, reason })}
           onClose={() => setConfirm(null)}
         />

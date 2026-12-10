@@ -1,6 +1,6 @@
 # Komorebi · Frontend bàn giao
 
-Prototype React độc lập, tiếng Việt/Japanese, JavaScript/JSX và mock memory. Không cần backend.
+Frontend React tiếng Việt/Japanese, JavaScript/JSX. Mock mode chạy độc lập; API mode cần Spring Boot và auth provider.
 
 ```powershell
 cd frontend
@@ -12,13 +12,32 @@ npm.cmd run test
 npm.cmd run check:architecture
 ```
 
-Mở http://127.0.0.1:5179. Dùng npm.cmd trên PowerShell. Tải lại sẽ đặt lại dữ liệu trong bộ nhớ. Nút Reset đưa kịch bản về dữ liệu mẫu ban đầu. Ứng dụng dùng dữ liệu mô phỏng.
+Mở http://127.0.0.1:5179. Dùng npm.cmd trên PowerShell. Mặc định mock mode; tải lại sẽ đặt lại dữ liệu trong bộ nhớ. Nút Reset đưa kịch bản về dữ liệu mẫu ban đầu.
 
 Công cụ mẫu mở từ nút nổi ở góc dưới bên phải. Có thể chọn guest/learner/teacher/content/admin, các kịch bản tài khoản và lỗi, tăng thời gian mẫu và xem OTP mẫu. Thời gian seed09/12/2026 13:00UTC cộng thời gian trôi. Không dùng thông tin thật.
 
 Đăng ký thành công chuyển về trang Đăng nhập kèm thông báo xác nhận. Khi khách mở chi tiết từ vựng, trang Đăng nhập lưu đích đến để mở lại từ đó sau khi xác thực.
 
 Tùy chọn Giữ trạng thái đăng nhập khôi phục tài khoản mẫu có sẵn trong tối đa 7 ngày trên cùng trình duyệt. Chỉ mã tài khoản mẫu và thời hạn được lưu; tiến độ và tài khoản tạo trong phiên vẫn dùng bộ nhớ.
+
+## Chế độ dữ liệu
+
+Mặc định ứng dụng dùng mock. DevTools chỉ hiện trong mock mode. Để chọn mode, đặt biến môi trường trước khi chạy Vite:
+
+```powershell
+$env:VITE_DATA_MODE="mock"
+npm.cmd run dev
+```
+
+API mode dùng `VITE_API_BASE_URL`, mặc định `http://localhost:8080/api/v1`:
+
+```powershell
+$env:VITE_DATA_MODE="api"
+$env:VITE_API_BASE_URL="http://localhost:8080/api/v1"
+npm.cmd run dev
+```
+
+API mode không fallback sang mock. Auth provider chưa được nối; các request cần Bearer token sẽ báo lỗi rõ ràng. Những thao tác BF-04 chưa đủ request/response contract sẽ báo `BLOCKED / NEEDS_CONFIRMATION`. Backend chưa sẵn sàng nên chưa thể kiểm thử end-to-end.
 
 Tài khoản mẫu mật khẩu Komorebi123: learner@komorebi.test, teacher@komorebi.test, content@komorebi.test, admin@komorebi.test; new@komorebi.test yêu cầu đổi mật khẩu; pending@komorebi.test phải hủy yêu cầu xóa để tiếp tục. Login Google là mock.
 

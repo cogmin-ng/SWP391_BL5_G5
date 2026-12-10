@@ -36,17 +36,31 @@ for (const file of sourceFiles.filter((file) => /\.(js|jsx)$/.test(file))) {
     if (!specifier.startsWith(".")) continue;
     const target = path.resolve(path.dirname(file), specifier);
     assert.ok(fs.existsSync(target), `Missing import ${file} -> ${target}`);
-    assert.ok(
-      !target.includes(`${path.sep}api${path.sep}`) &&
-        !target.includes(`${path.sep}integrations${path.sep}`),
-      "Reserved folder import",
-    );
     const rel = path
       .relative(path.join(root, "src"), file)
       .replaceAll("\\", "/");
     const dest = path
       .relative(path.join(root, "src"), target)
       .replaceAll("\\", "/");
+    const sourceIsFeatureApi = /^features\/[^/]+\/api\//.test(rel);
+    const targetIsFeatureApi = /^features\/[^/]+\/api\//.test(dest);
+    assert.ok(
+      !dest.startsWith("integrations/") &&
+        path.basename(target) !== ".gitkeep",
+      "Reserved integration or marker import",
+    );
+    if (dest.startsWith("shared/api/"))
+      assert.ok(
+        rel.startsWith("app/") || sourceIsFeatureApi,
+        "Only app composition and feature API modules may import shared API",
+      );
+    if (targetIsFeatureApi)
+      assert.ok(
+        rel.startsWith("app/") ||
+          (sourceIsFeatureApi &&
+            rel.split("/")[1] === dest.split("/")[1]),
+        "Feature API modules may only be imported by app or their own feature",
+      );
     assert.ok(
       !dest.startsWith("../mocks") || rel.startsWith("app/"),
       "Feature/shared UI cannot import mocks",
