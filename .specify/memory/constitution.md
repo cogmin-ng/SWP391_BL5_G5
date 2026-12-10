@@ -25,7 +25,7 @@ Mỗi luật có mã, viết dạng PHẢI / KHÔNG ĐƯỢC, kèm cách kiểm.
 | SEC-02 | Chỉ chạy HTTPS ở môi trường deploy. Mật khẩu băm bcrypt. Access token hết hạn ngắn (NFR-02). | Test backend; kiểm cấu hình cloud |
 | SEC-03 | **Kiểm quyền theo bản ghi:** người học chỉ thấy dữ liệu của mình; Teacher chỉ thấy học viên lớp mình; chỉ Admin gỡ và khôi phục nội dung. Mỗi API có ca test không token và ca test truy cập dữ liệu người khác (NFR-02). | Test backend |
 | SEC-04 | KHÔNG ĐƯỢC trả đáp án đúng khi đang làm đề Thi thử (NFR-02). | Test backend |
-| GIT-01 | KHÔNG ĐƯỢC push thẳng vào `main`. Mọi thay đổi đi qua PR, CI xanh, ít nhất 1 approve của thành viên khác. | Bảo vệ nhánh trên GitHub |
+| GIT-01 | KHÔNG ĐƯỢC push thẳng vào `main`. Mọi thay đổi đi qua PR, CI xanh, ít nhất 1 approve **trên GitHub** của thành viên khác (đồng ý qua Zalo thì vẫn bấm Approve trên PR). | Người merge kiểm PR có approve và CI xanh trước khi bấm Merge. Nhánh `main` không bật bảo vệ trên GitHub |
 | GIT-02 | CI PHẢI xanh trước khi merge: frontend (`lint`, `test`, `check:architecture`, `build`), CSDL (`db.yml`), backend (khi có). | GitHub Actions |
 
 ## Lớp 2 — Kiến trúc
@@ -60,7 +60,7 @@ Bảng chủ sở hữu (trích requirement mục 5):
 | ENG-04 | **API:** đường dẫn bắt đầu `/api/v1`; tên trường JSON `snake_case`; ID trả về dạng chuỗi; mã enum viết HOA giống CSDL. |
 | ENG-05 | **Test:** mỗi BR có ít nhất một ca test chạy ở mỗi PR (NFR-03). Test viết theo spec, không viết theo code vừa sinh. |
 | ENG-06 | **Frontend:** JavaScript + React + Vite, không TypeScript (kiểm bằng `check:architecture`). Code theo thư mục `features/<luồng>/`. |
-| ENG-07 | **Git:** Conventional Commits (`feat(bf-03): …`, `fix: …`, `docs: …`). Commit và comment không ghi mã kế hoạch hay nhãn audit. Nhánh: `main` (bảo vệ); nhánh spec `00N-<tên>` (theo Spec Kit; riêng nhánh nền móng `spec/foundation` là ngoại lệ một lần); nhánh code `<tên-thành-viên>` hoặc `feat/<bf>-<tên>`; sửa gấp `fix/<số-issue>`. |
+| ENG-07 | **Git:** Conventional Commits (`feat(bf-03): …`, `fix: …`, `docs: …`). Commit và comment không ghi mã kế hoạch hay nhãn audit. Nhánh: `main` (chỉ nhận PR, xem GIT-01); nhánh spec `00N-<tên>` (theo Spec Kit; riêng nhánh nền móng `spec/foundation` là ngoại lệ một lần); nhánh code `<tên-thành-viên>` hoặc `feat/<bf>-<tên>`; sửa gấp `fix/<số-issue>`. |
 
 ## Tech stack
 

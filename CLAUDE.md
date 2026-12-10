@@ -55,7 +55,7 @@ frontend/                         React + Vite, chạy mock hoặc API (VITE_DAT
 
 ## Câu hỏi mở (đã có đề xuất, chờ nhóm chốt)
 
-- Nhánh: đề xuất **không dùng `develop`**. PR thẳng vào `main` có bảo vệ (GIT-01, GIT-02). Trước mỗi buổi trình bày, gắn tag (ví dụ `demo-2026-12-10`) để luôn có bản demo ổn định. Lý do: nhóm 5 người, đã có CI ở mỗi PR; thêm `develop` là thêm một bước merge mà không thêm lớp kiểm nào.
+- Nhánh: đề xuất **không dùng `develop`**. PR thẳng vào `main`; người merge kiểm approve trên GitHub và CI xanh (GIT-01, GIT-02). Trước mỗi buổi trình bày, gắn tag (ví dụ `demo-2026-12-10`) để luôn có bản demo ổn định. Lý do: nhóm 5 người, đã có CI ở mỗi PR; thêm `develop` là thêm một bước merge mà không thêm lớp kiểm nào.
 - ID trong API: đề xuất **trả về dạng chuỗi** (ENG-04). CSDL vẫn là `BIGINT`; OpenAPI khai `type: string`; backend Spring Boot chuyển `Long` sang chuỗi khi trả JSON. Lý do: frontend đã dùng ID chuỗi (mock, BF-04 kiểm `exam_attempt_id` phải là chuỗi, BF-03); JavaScript làm tròn số lớn hơn 2^53.
 
 ## Bài học
