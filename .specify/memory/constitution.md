@@ -19,7 +19,7 @@ Mỗi luật có mã, viết dạng PHẢI / KHÔNG ĐƯỢC, kèm cách kiểm.
 |---|---|---|
 | DATA-01 | **DB first.** File SQL trong `backend/src/main/resources/db/migration/` là nguồn sự thật của CSDL. Code PHẢI sinh từ CSDL. KHÔNG ĐƯỢC sinh hay sửa CSDL từ code: `spring.jpa.hibernate.ddl-auto` chỉ được là `validate` hoặc `none`. | CI `db.yml` chạy migration; review `application.yml` |
 | DATA-02 | File migration đã merge vào `main` KHÔNG ĐƯỢC sửa. Mỗi thay đổi là một file mới `V00N__<mô_tả>.sql`, đi kèm cập nhật `specs/001-database/data-model.md` trong cùng PR. | Review PR |
-| DATA-03 | Mỗi quy tắc nghiệp vụ mà CSDL thực thi (ghi "CSDL" trong `data-model.md` mục 6) PHẢI có ít nhất một ca trong `db/test_schema.sql`. | CI `db.yml` |
+| DATA-03 | Mỗi quy tắc nghiệp vụ có ràng buộc ở cột "CSDL / View" trong `data-model.md` mục 6 PHẢI có ít nhất một ca trong `db/test_schema.sql`. | CI `db.yml` |
 | API-01 | **API first.** Mọi endpoint PHẢI có trong `docs/api/openapi.yaml` trước khi code. KHÔNG ĐƯỢC có endpoint nằm ngoài OpenAPI (NFR-07). | Review PR. CI kiểm tự động thêm ở vòng 2 (OpenAPI) |
 | SEC-01 | Bí mật (mật khẩu CSDL, khóa API, chuỗi kết nối, token) KHÔNG ĐƯỢC nằm trong repo. Chỉ nằm trong GitHub Secrets hoặc biến môi trường (NFR-04). | Review PR; quét bí mật trước khi commit |
 | SEC-02 | Chỉ chạy HTTPS ở môi trường deploy. Mật khẩu băm bcrypt. Access token hết hạn ngắn (NFR-02). | Test backend; kiểm cấu hình cloud |
@@ -39,7 +39,7 @@ Mỗi luật có mã, viết dạng PHẢI / KHÔNG ĐƯỢC, kèm cách kiểm.
 | ARCH-05 | Thao tác quản trị ghi nhật ký `audit_log`. Ứng dụng chỉ thêm và đọc nhật ký, KHÔNG ĐƯỢC sửa hay xóa (BR-34). Chỉ job quản trị xóa nhật ký quá 180 ngày (NFR-08). | `db/roles.sql` thu hồi quyền; `test_schema.sql` |
 | ARCH-06 | **Thành phần dùng chung có một chủ sở hữu** (requirement mục 5, D-10). Luồng khác gọi API của chủ sở hữu, KHÔNG ĐƯỢC tự làm lại. | Review PR |
 | ARCH-07 | Upload: ảnh JPG/PNG tối đa 2 MB, kiểm loại theo nội dung; audio MP3 tối đa 5 MB (NFR-08). Chỉ dùng dữ liệu có giấy phép và có trang ghi nguồn (NFR-09, FR-905). | Test upload; review nguồn dữ liệu |
-| ARCH-08 | Frontend gọi backend chỉ qua gateway: module `features/<luồng>/api/*` được nối trong `src/app/createApiGateway.js`. Màn hình KHÔNG ĐƯỢC gọi `fetch` trực tiếp. Chế độ mock (`VITE_DATA_MODE=mock`) chỉ dùng cho phát triển và demo. | `npm run check:architecture` |
+| ARCH-08 | Frontend gọi backend chỉ qua gateway: module `features/<luồng>/api/*` được nối trong `src/app/createApiGateway.js`. Màn hình KHÔNG ĐƯỢC gọi `fetch` trực tiếp. Chế độ mock (`VITE_DATA_MODE=mock`) chỉ dùng cho phát triển và demo. | `npm run check:architecture` kiểm ranh giới import; gọi `fetch` trực tiếp kiểm bằng review |
 
 Bảng chủ sở hữu (trích requirement mục 5):
 
@@ -49,7 +49,6 @@ Bảng chủ sở hữu (trích requirement mục 5):
 | Bộ chấm nét (BR-14); mức thuộc, hạn ôn, quiz, XP, streak | BF-02 |
 | Báo lỗi nội dung (FR-208, BR-21) | BF-03 |
 | Gỡ, khôi phục, hậu kiểm nội dung (BR-24) | BF-04 |
-| Đơn giáo viên phần tạm ngưng, lớp học, bài giao | BF-05 |
 
 ## Lớp 3 — Chuẩn kỹ thuật
 
@@ -61,7 +60,7 @@ Bảng chủ sở hữu (trích requirement mục 5):
 | ENG-04 | **API:** đường dẫn bắt đầu `/api/v1`; tên trường JSON `snake_case`; ID trả về dạng chuỗi; mã enum viết HOA giống CSDL. |
 | ENG-05 | **Test:** mỗi BR có ít nhất một ca test chạy ở mỗi PR (NFR-03). Test viết theo spec, không viết theo code vừa sinh. |
 | ENG-06 | **Frontend:** JavaScript + React + Vite, không TypeScript (kiểm bằng `check:architecture`). Code theo thư mục `features/<luồng>/`. |
-| ENG-07 | **Git:** Conventional Commits (`feat(bf-03): …`, `fix: …`, `docs: …`). Commit và comment không ghi mã kế hoạch hay nhãn audit. Nhánh: `main` (bảo vệ); nhánh spec `00N-<tên>` (theo Spec Kit); nhánh code `<tên-thành-viên>` hoặc `feat/<bf>-<tên>`; sửa gấp `fix/<số-issue>`. |
+| ENG-07 | **Git:** Conventional Commits (`feat(bf-03): …`, `fix: …`, `docs: …`). Commit và comment không ghi mã kế hoạch hay nhãn audit. Nhánh: `main` (bảo vệ); nhánh spec `00N-<tên>` (theo Spec Kit; riêng nhánh nền móng `spec/foundation` là ngoại lệ một lần); nhánh code `<tên-thành-viên>` hoặc `feat/<bf>-<tên>`; sửa gấp `fix/<số-issue>`. |
 
 ## Tech stack
 
