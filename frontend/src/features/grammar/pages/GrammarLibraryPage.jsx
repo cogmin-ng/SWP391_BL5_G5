@@ -12,9 +12,9 @@ import {
 import { FormField } from "../../../shared/components/forms/FormField.jsx";
 import { vietnamDay } from "../../../shared/utils/formatDate.js";
 export function GrammarLibraryPage() {
-  const resource = useResource("listLearning");
   const [level, setLevel] = useState("N5");
   const [filter, setFilter] = useState("all");
+  const resource = useResource("listGrammar", level, filter);
   const d = resource.data;
   const points =
     d?.grammar
@@ -23,7 +23,7 @@ export function GrammarLibraryPage() {
           g.level === level &&
           (filter === "all" || filter === "mastered"
             ? filter === "all" || d.progress[g.id]?.level >= 4
-            : d.progress[g.id]?.due <= vietnamDay(d.now)),
+            : d.progress[g.id]?.due && d.progress[g.id].due <= vietnamDay(d.now)),
       )
       .sort((a, b) => a.order - b.order) || [];
   return (

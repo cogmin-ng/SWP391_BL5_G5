@@ -1,8 +1,9 @@
 import { vietnamDay } from "../../src/shared/utils/formatDate.js";
 import {
+  dueLearningItems,
   nextMastery,
   masteryPercent,
-} from "../../src/features/learning/model/learningContract.js";
+} from "../../src/features/learning/index.js";
 export function learningActions(ctx) {
   const { s, need, fail, id, now } = ctx;
   function record({ operationId, itemId, activity, passed }) {
@@ -81,34 +82,47 @@ export function learningActions(ctx) {
     ctx.updateAssignments?.();
     return result;
   }
+  function listLearning() {
+    const a = ctx.user();
+    const canLearn = ["Learner", "Teacher"].includes(a?.role);
+    return {
+      items: structuredClone(s.items),
+      topics: structuredClone(s.topics),
+      grammar: s.grammar
+        .map((g) => ({
+          ...g,
+          current: ctx.currentGrammar(g),
+          versions: undefined,
+        }))
+        .filter((g) => g.current),
+      progress: canLearn ? structuredClone(s.progress[a.id] || {}) : {},
+      user: ctx.publicUser(a),
+      now: now(),
+      activity: canLearn ? s.activity.filter((x) => x.userId === a.id) : [],
+    };
+  }
   return {
-    listLearning() {
-      const a = ctx.user();
-      const canLearn = ["Learner", "Teacher"].includes(a?.role);
-      return {
-        items: structuredClone(s.items),
-        topics: structuredClone(s.topics),
-        grammar: s.grammar
-          .map((g) => ({
-            ...g,
-            current: ctx.currentGrammar(g),
-            versions: undefined,
-          }))
-          .filter((g) => g.current),
-        progress: canLearn ? structuredClone(s.progress[a.id] || {}) : {},
-        user: ctx.publicUser(a),
-        now: now(),
-        activity: canLearn ? s.activity.filter((x) => x.userId === a.id) : [],
-      };
+    listLearning,
+    getLearningProgress: listLearning,
+    getReviewQueue() {
+      const data = listLearning();
+      return dueLearningItems(data).map((item) => ({ ...item, mastery: data.progress[item.id] }));
     },
-    getItem(itemId) {
+    listGrammar: listLearning,
+    listKana() {
+      const { items, progress } = listLearning();
+      return { items: items.filter((item) => item.kind === "kana"), progress };
+    },
+    async getItem(itemId) {
       const item = s.items.find((i) => i.id === itemId);
       if (!item) fail("Không tìm thấy mục học.", "unavailable");
       if (item.kind === "word") need(["Learner", "Teacher"]);
       else if (ctx.user() && !["Learner", "Teacher"].includes(ctx.user().role))
         fail("Không có quyền học.", "forbidden");
+      const { default: strokeGuides } = await import("../../src/features/writing/model/kanjivg-paths.json");
       return {
         ...item,
+        strokePaths: strokeGuides[item.text],
         related: s.items
           .filter(
             (i) => i.topicId && i.topicId === item.topicId && i.id !== item.id,
@@ -129,6 +143,17 @@ export function learningActions(ctx) {
       return { ...point, current, mastery: s.progress[s.userId]?.[point.id] };
     },
     recordLearning: record,
+    submitWriting({ operationId, itemId, mode, mistakes, usedHint }) {
+      const result = record({
+        operationId, itemId,
+        activity: mode === "trace" ? "trace" : "writing",
+        passed: mistakes <= 2 && !usedHint,
+      });
+      return {
+        ...result,
+        message: result.message.replace(" lượt đạt mô phỏng", " lượt đạt"),
+      };
+    },
     submitGrammar({ pointId, versionId, answers, operationId }) {
       need(["Learner", "Teacher"]);
       const point = s.grammar.find((g) => g.id === pointId);
@@ -157,14 +182,16 @@ export function learningActions(ctx) {
     startQuiz({ kind, count, level = "N5", mode = "recognition" }) {
       need(["Learner", "Teacher"]);
       if (![5, 10, 20].includes(Number(count))) fail("Chọn 5, 10 hoặc 20 câu.");
-      if (mode.startsWith("audio"))
-        fail("Chưa có audio mẫu hợp lệ cho kiểu nghe này.", "unavailable");
+      const audio = mode === "audio-recognition";
       const actual = kind === "reading" ? "word" : kind;
-      let pool = s.items.filter(
+      const pool = s.items.filter(
         (i) =>
           i.kind === actual &&
-          (actual === "kana" ? i.group !== "combined" : i.level === level),
+          (actual === "kana" ? i.group !== "combined" : i.level === level) &&
+          (!audio || Boolean(i.audio)),
       );
+      if (audio && !pool.length)
+        fail("Chưa có audio mẫu hợp lệ cho kiểu nghe này.", "unavailable");
       const p = s.progress[s.userId] || {},
         day = vietnamDay(now());
       pool.sort((a, b) => {
@@ -181,7 +208,9 @@ export function learningActions(ctx) {
           "Chưa đủ câu và phương án hợp lệ. Không tự giảm số câu (OPEN-07).",
         );
       const key =
-        kind === "kana"
+        audio
+          ? "text"
+          : kind === "kana"
           ? "reading"
           : kind === "reading"
             ? "reading"
@@ -193,7 +222,8 @@ export function learningActions(ctx) {
         const distractors = [
           ...new Set(
             pool
-              .filter((i) => i.id !== item.id && i[key] !== correct)
+              .filter((i) => i.id !== item.id && i[key] !== correct &&
+                (!audio || (i.reading !== item.reading && i.table === item.table)))
               .map((i) => i[key]),
           ),
         ].slice(0, 3);
@@ -204,7 +234,8 @@ export function learningActions(ctx) {
         return {
           id: id("quiz-question"),
           itemId: item.id,
-          prompt: mode === "meaning-word" ? item.meaning : item.text,
+          prompt: audio ? undefined : mode === "meaning-word" ? item.meaning : item.text,
+          audio: audio ? item.audio : undefined,
           options,
           correct: position,
           explanation: `${item.text} — ${item.meaning} / ${item.reading}`,

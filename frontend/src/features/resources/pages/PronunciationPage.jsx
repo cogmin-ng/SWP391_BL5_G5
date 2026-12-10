@@ -1,5 +1,8 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useResource } from "../../../shared/hooks/useResource.js";
+import { useGateway } from "../../../shared/hooks/GatewayContext.js";
+import { useAction } from "../../../shared/hooks/useAction.js";
 import {
   PageHeader,
   Card,
@@ -13,10 +16,14 @@ import {
 import { ChoiceGroup } from "../../../shared/components/forms/FormField.jsx";
 export function PronunciationPage() {
   const r = useResource("pronunciationData");
-  const [id, setId] = useState("long");
+  const { gateway } = useGateway();
+  const action = useAction();
+  const navigate = useNavigate();
+  const operation = useRef(null);
+  const [id, setId] = useState(null);
   const [answer, setAnswer] = useState(null);
-  const [result, setResult] = useState(false);
-  const lesson = r.data?.find((l) => l.id === id);
+  const [result, setResult] = useState(null);
+  const lesson = id === null ? r.data?.[0] : r.data?.find((l) => l.id === id);
   return (
     <>
       <PageHeader
@@ -29,11 +36,12 @@ export function PronunciationPage() {
             {r.data.map((l) => (
               <Button
                 key={l.id}
-                variant={l.id === id ? "primary" : "secondary"}
+                variant={l.id === lesson.id ? "primary" : "secondary"}
+                disabled={action.busy}
                 onClick={() => {
                   setId(l.id);
                   setAnswer(null);
-                  setResult(false);
+                  setResult(null);
                 }}
               >
                 {l.title}
@@ -44,7 +52,7 @@ export function PronunciationPage() {
             <p>{lesson.description}</p>
             <div className={ui.grid}>
               {lesson.examples.map((e) => (
-                <Card key={e.text}>
+                <Card key={e.id ?? e.text}>
                   <p className={ui.big}>
                     <JapaneseText text={e.text} />
                   </p>
@@ -56,32 +64,50 @@ export function PronunciationPage() {
               ))}
             </div>
             <h3>Phân biệt cặp âm</h3>
-            <InlineNotice>
-              Audio bài nghe chưa được cung cấp. Có thể xem mẫu lựa chọn; chưa
-              nghiệm thu bài nghe.
-            </InlineNotice>
-            <ChoiceGroup
-              legend="Đâu là từ thứ hai trong cặp? (mẫu xem giao diện)"
-              value={answer}
-              onChange={setAnswer}
-              options={lesson.examples.map((e, i) => ({
-                value: String(i),
-                label: e.text,
-              }))}
-            />
-            <Button disabled={answer === null} onClick={() => setResult(true)}>
-              Xem phản hồi mẫu
-            </Button>
-            {result && (
-              <InlineNotice>
-                {answer === "1" ? "Đúng theo mẫu." : "Chưa đúng theo mẫu."}{" "}
-                Không cộng XP hoặc tiến độ cho bài nghe (OPEN-09).
-              </InlineNotice>
-            )}
+            {lesson.listeningQuiz ? (
+              <>
+                <Button isBusy={action.busy} onClick={() => {
+                  if (operation.current?.lesson !== lesson.id) {
+                    operation.current = { lesson: lesson.id, id: crypto.randomUUID() };
+                  }
+                  action.run(() => gateway.startQuiz({
+                    kind: "pronunciation", mode: "audio-recognition", guideId: lesson.id,
+                    count: 1, operationId: operation.current.id,
+                  }), ({ id }) => navigate(`/quiz/session?${new URLSearchParams({ session: id, returnTo: "/pronunciation" })}`));
+                }}>Bắt đầu bài nghe</Button>
+                <InlineNotice error>{action.error}</InlineNotice>
+              </>
+            ) : lesson.hasPreview && gateway.previewPronunciation ? (
+              <>
+                <InlineNotice>Audio bài nghe chưa được cung cấp. Bạn có thể thử chọn đáp án mẫu.</InlineNotice>
+                <ChoiceGroup
+                  legend="Đâu là từ thứ hai trong cặp? (mẫu xem giao diện)"
+                  value={answer}
+                  onChange={(value) => { setAnswer(value); setResult(null); }}
+                  disabled={action.busy}
+                  options={lesson.examples.map((example) => ({
+                    value: example.text, label: example.text,
+                  }))}
+                />
+                <Button disabled={answer === null} isBusy={action.busy} onClick={() =>
+                  action.run(() => gateway.previewPronunciation({ guideId: lesson.id, answer }), setResult)
+                }>
+                  Xem phản hồi mẫu
+                </Button>
+                {result && (
+                  <InlineNotice>
+                    {result.passed ? "Đúng theo mẫu." : "Chưa đúng theo mẫu."}{" "}
+                    Bài mẫu không cộng XP hoặc tiến độ.
+                  </InlineNotice>
+                )}
+                <InlineNotice error>{action.error}</InlineNotice>
+              </>
+            ) : <InlineNotice>Chưa có bài nghe cho hướng dẫn này.</InlineNotice>}
           </Card>
         </>
       ) : (
-        <AsyncPanel {...r} message={r.error} onRetry={r.reload} />
+        <AsyncPanel {...r} status={r.data ? "empty" : r.status}
+          message={r.data ? "Chưa có hướng dẫn phát âm." : r.error} onRetry={r.reload} />
       )}
     </>
   );

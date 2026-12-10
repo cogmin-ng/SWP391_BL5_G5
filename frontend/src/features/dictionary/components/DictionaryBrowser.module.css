@@ -19,6 +19,9 @@
   background: var(--sage);
   border-color: var(--primary);
 }
+.rowStart {
+  grid-column-start: 1;
+}
 .letter {
   font: 32px/1.5 var(--font-jp);
   color: var(--primary);
@@ -31,6 +34,23 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--s4);
+}
+.animatedStroke {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  animation: draw-stroke 650ms ease-out both;
+  animation-delay: calc(var(--stroke-index, 0) * 650ms);
+}
+@keyframes draw-stroke {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .animatedStroke { animation: none; }
 }
 @media (max-width: 1024px) {
   .items {

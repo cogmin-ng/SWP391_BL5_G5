@@ -309,7 +309,15 @@ export function managementActions(ctx) {
     },
     pronunciationData() {
       need(["Learner", "Teacher"]);
-      return pronunciation;
+      return pronunciation.map((guide) => ({ ...guide, hasPreview: guide.examples.length >= 2 }));
+    },
+    previewPronunciation({ guideId, answer }) {
+      need(["Learner", "Teacher"]);
+      const guide = pronunciation.find((entry) => entry.id === guideId);
+      if (!guide?.examples.some((entry) => entry.text === answer)) {
+        fail("Chọn một từ trong bài nghe mẫu.");
+      }
+      return { passed: answer === guide.examples[1]?.text };
     },
     listResources() {
       need(["Content Manager"]);

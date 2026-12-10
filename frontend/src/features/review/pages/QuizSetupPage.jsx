@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useGateway } from "../../../shared/hooks/GatewayContext.js";
 import { useAction } from "../../../shared/hooks/useAction.js";
@@ -16,11 +16,13 @@ export function QuizSetupPage() {
   const { gateway } = useGateway();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const [kind, setKind] = useState(params.get("kind") || "kana");
+  const initialKind = params.get("kind");
+  const [kind, setKind] = useState(["kana", "kanji", "reading", "word"].includes(initialKind) ? initialKind : "kana");
   const [count, setCount] = useState("5");
-  const [level, setLevel] = useState("N5");
+  const [level, setLevel] = useState(params.get("level") === "N4" ? "N4" : "N5");
   const [mode, setMode] = useState("recognition");
   const action = useAction();
+  const operation = useRef(null);
   return (
     <>
       <PageHeader
@@ -31,10 +33,17 @@ export function QuizSetupPage() {
         <form
           onSubmit={(e) => {
             e.preventDefault();
+            const request = { kind, count: Number(count), level, mode };
+            const key = JSON.stringify(request);
+            if (operation.current?.key !== key) operation.current = { key, id: crypto.randomUUID() };
             action.run(
               () =>
-                gateway.startQuiz({ kind, count: Number(count), level, mode }),
-              () => navigate("/quiz/session"),
+                gateway.startQuiz({ ...request, operationId: operation.current.id }),
+              ({ id }) => {
+                const search = new URLSearchParams({ session: id });
+                if (params.get("returnTo") === "/review") search.set("returnTo", "/review");
+                navigate(`/quiz/session?${search}`);
+              },
             );
           }}
         >
@@ -48,7 +57,7 @@ export function QuizSetupPage() {
               { value: "reading", label: "Từ có kanji → cách đọc" },
               { value: "word", label: "Từ vựng" },
             ]}
-            onChange={(e) => setKind(e.target.value)}
+            onChange={(e) => { setKind(e.target.value); setMode("recognition"); }}
           />
           <ChoiceGroup
             legend="Số câu"
@@ -74,10 +83,10 @@ export function QuizSetupPage() {
               ...(kind === "word"
                 ? [{ value: "meaning-word", label: "Nghĩa → chọn từ" }]
                 : []),
-              {
+              ...(["kana", "word"].includes(kind) ? [{
                 value: "audio-recognition",
                 label: "Nghe → chọn đáp án (cần audio)",
-              },
+              }] : []),
             ]}
             onChange={(e) => setMode(e.target.value)}
           />

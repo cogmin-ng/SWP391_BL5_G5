@@ -38,7 +38,7 @@ Phạm vi nguồn: 73 FR,81 UC,67 UI unit,57 nhóm component. Test suite là m�
 | OPEN-13 | Đếm mục mới thuộc khi đã thuộc rồi tụt mức | Theo activity/mastery mock; semantics KPI cần duyệt. |
 | OPEN-14 | Định nghĩa người học hoạt động mỗi ngày | Metric hoạt động dựa activity seed; chưa phải analytics server. |
 | OPEN-15 | Cửa sổ sắp hết hạn trong ứng dụng | Chưa chốt cửa sổ thông báo sắp hạn production. |
-| OPEN-16 | Spike chấm nét và phương án dự phòng | Canvas/pointer + kết quả deterministic; chưa nhận dạng nét. |
+| OPEN-16 | Spike chấm nét và phương án dự phòng | Đã chấm bằng đường nét KanjiVG trong trình duyệt. Đã thử 51 nét mẫu trên 10 kana và 10 kanji, cùng các nét vẽ ngược. Cần hiệu chỉnh với nét viết tự nhiên trên chuột, cảm ứng và bút. |
 | OPEN-17 | Xóa dữ liệu theo từng trường và ẩn danh | Xóa/ẩn danh là mock memory; chưa chứng minh chính sách server. |
 | OPEN-18 | Teacher sửa hồ sơ công khai sau khi được duyệt | Hồ sơ công khai giới hạn field; cần chốt quyền sửa. |
 | OPEN-19 · Đã chốt | Phiên xác thực sau đăng ký | Đăng ký thành công chuyển về Đăng nhập kèm thông báo. Phiên bắt đầu khi người dùng đăng nhập. |
@@ -51,6 +51,6 @@ Phạm vi nguồn: 73 FR,81 UC,67 UI unit,57 nhóm component. Test suite là m�
 | OPEN-26 | Khôi phục ngữ pháp sau khi bài giao đã hoàn thành | Không tự mở lại bài đã hoàn thành khi restore. |
 | OPEN-27 | Nhân bản đề chứa câu/nhóm bị gỡ | Chặn clone đề có câu/nhóm gỡ; không tự thay câu. |
 
-Ưu tiên còn lại: cung cấp audio/nguồn ảnh/đường nét được cấp phép; spike chấm nét; quyết định OPEN; review thị giác5 viewport; keyboard/touch/screen-reader browser; kiểm đầy đủ từng UC/FR với PO. Frontend tiếp theo: adapter API, DTO/error mapping, auth provider, async race/network/retry và persistence theo server. Backend: quyền server, OAuth/OTP/email, deletion policy, media validation, snapshot/timer/idempotency, import transaction, audit, moderation và analytics. Không coi những phần này là lỗi đã hoàn thành production.
+Ưu tiên còn lại gồm audio từ vựng và bài phát âm cho demo, hiệu chỉnh chấm nét với người dùng, các quyết định OPEN và nghiệm thu từng UC/FR. Hợp đồng HTTP v0.3 được mô phỏng trong fixture kiểm thử BF-02. Bản chạy ứng dụng dùng mock gateway. Cần phê duyệt DTO và chính sách xác thực trước khi triển khai adapter vào các thư mục API/auth dành sẵn.
 
 Danh sách đối chiếu từng mã nguồn: [73 FR và81 UC](requirement-traceability.md). Mapping này là inventory/cross-reference; trạng thái partial không là chứng nhận hoàn tất từng nhánh.

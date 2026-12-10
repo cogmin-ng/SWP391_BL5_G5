@@ -18,8 +18,8 @@ export function CharacterDetailPage() {
           resource.data ? `Khám phá chữ ${resource.data.text}` : "Chi tiết chữ"
         }
       >
-        <ButtonLink variant="secondary" to="/dictionary">
-          Về tra cứu
+        <ButtonLink variant="secondary" to={resource.data?.kind === "kana" ? "/kana" : "/dictionary"}>
+          {resource.data?.kind === "kana" ? "Về bảng Kana" : "Về tra cứu"}
         </ButtonLink>
       </PageHeader>
       {resource.data ? (

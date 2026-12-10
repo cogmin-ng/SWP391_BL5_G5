@@ -10,7 +10,8 @@ export function DevTools() {
   const { gateway } = useGateway();
   const navigate = useNavigate();
   const details = useRef(null);
-  const d = gateway.getDevState();
+  const d = gateway.getDevState?.();
+  if (!d) return null;
   return (
     <details className={styles.dev} ref={details} onKeyDown={(event) => {
       if (event.key === "Escape" && details.current.open) {

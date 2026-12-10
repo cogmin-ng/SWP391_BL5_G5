@@ -24,10 +24,15 @@ export function createConfiguredGateway(
   throw new Error(`VITE_DATA_MODE không hợp lệ: ${mode}`);
 }
 
-const defaultGateway = createConfiguredGateway();
+let defaultGateway;
+function getDefaultGateway() {
+  defaultGateway ??= createConfiguredGateway();
+  return defaultGateway;
+}
+
 export function AppProviders({
   children,
-  gateway = defaultGateway,
+  gateway = getDefaultGateway(),
   dataMode = gateway.mode || "mock",
 }) {
   const revision = useSyncExternalStore(gateway.subscribe, gateway.getSnapshot);

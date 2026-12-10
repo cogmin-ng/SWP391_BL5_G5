@@ -15,8 +15,7 @@ import * as Classes from "../features/classes/index.js";
 import * as Teachers from "../features/teachers/index.js";
 import * as Content from "../features/content-management/index.js";
 import * as Admin from "../features/administration/index.js";
-import * as Resources from "../features/resources/index.js";
-import { LearningProgressPage } from "../features/progress/index.js";
+import { CreditsPage, KanaGamePage, PronunciationPage, ResourcesPage } from "../features/resources/index.js";
 import { NotificationsPage } from "../features/notifications/index.js";
 import { ReportsPage } from "../features/reports/index.js";
 import { ModerationPage } from "../features/moderation/index.js";
@@ -26,11 +25,16 @@ import { RoleLayout } from "../shared/layouts/RoleLayout.jsx";
 import { AsyncPanel, ButtonLink } from "../shared/components/ui/Ui.jsx";
 import { navigationFor, homeFor } from "./config/navigation.js";
 const L = ["Learner"],
+  LEARNING = [...L, "Teacher"],
   STAFF = ["Content Manager"],
   A = ["Admin"],
   ALL = [...L, "Teacher", ...STAFF, ...A];
 const WritingPage = lazy(async () => {
   const { WritingPage: Page } = await import("../features/writing/index.js");
+  return { default: Page };
+});
+const LearningProgressPage = lazy(async () => {
+  const { LearningProgressPage: Page } = await import("../features/progress/index.js");
   return { default: Page };
 });
 function dashboardPage(name) {
@@ -47,30 +51,30 @@ export const routeCatalog = [
   ["S04", "/reset-password", Account.ResetPasswordPage, null, "auth"],
   ["S05", "/onboarding", Account.OnboardingPage, L, "auth"],
   ["S06", "/dashboard", dashboardPage("LearnerDashboardPage"), L],
-  ["S07", "/kana", Dictionary.KanaPage, L, "public-learning"],
+  ["S07", "/kana", Dictionary.KanaPage, LEARNING, "public-learning"],
   ["S08", "/dictionary", Dictionary.DictionarySearchPage, L, "public-learning"],
   [
     "S09",
     "/characters/:id",
     Dictionary.CharacterDetailPage,
-    L,
+    LEARNING,
     "public-learning",
   ],
   ["S10", "/words/:id", Dictionary.WordDetailPage, L],
   ["S11", "/topics", Dictionary.TopicLearningPage, L],
-  ["S12", "/writing/:id", WritingPage, L, "session-public"],
-  ["S13", "/review", Review.ReviewPage, L],
-  ["S14", "/quiz", Review.QuizSetupPage, L],
-  ["S15", "/quiz/session", Review.QuizSessionPage, L, "session"],
-  ["S16", "/quiz/result", Review.QuizResultPage, L],
-  ["S17", "/grammar", Grammar.GrammarLibraryPage, L],
-  ["S18", "/grammar/:id", Grammar.GrammarLearningPage, L],
+  ["S12", "/writing/:id", WritingPage, LEARNING, "session-public"],
+  ["S13", "/review", Review.ReviewPage, LEARNING],
+  ["S14", "/quiz", Review.QuizSetupPage, LEARNING],
+  ["S15", "/quiz/session", Review.QuizSessionPage, LEARNING, "session"],
+  ["S16", "/quiz/result", Review.QuizResultPage, LEARNING],
+  ["S17", "/grammar", Grammar.GrammarLibraryPage, LEARNING],
+  ["S18", "/grammar/:id", Grammar.GrammarLearningPage, LEARNING],
   ["S19", "/exams", Exams.ExamCatalogPage, L],
   ["S20", "/exams/:id", Exams.ExamDetailPage, L],
   ["S21", "/exam/session", Exams.ExamSessionPage, L, "session"],
   ["S22", "/exam/result", Exams.ExamResultPage, L],
   ["S23", "/exam/history", Exams.ExamHistoryPage, L],
-  ["S24", "/progress", LearningProgressPage, L],
+  ["S24", "/progress", LearningProgressPage, LEARNING],
   ["S25", "/settings", Account.SettingsPage, ALL],
   ["S26", "/notifications", NotificationsPage, ALL],
   ["S27", "/teachers", Teachers.TeacherDirectoryPage, L, "public-learning"],
@@ -128,10 +132,10 @@ export const routeCatalog = [
   ["S49", "/admin/teachers", Teachers.TeacherManagementPage, A, "admin"],
   ["S50", "/admin/moderation", ModerationPage, A, "admin"],
   ["S51", "/admin/audit", Admin.AuditLogPage, A, "admin"],
-  ["S52", "/pronunciation", Resources.PronunciationPage, L],
-  ["S53", "/credits", Resources.CreditsPage, null, "public-learning"],
-  ["S54", "/resources", Resources.ResourcesPage, STAFF, "content"],
-  ["S55", "/kana-game", Resources.KanaGamePage, L],
+  ["S52", "/pronunciation", PronunciationPage, LEARNING],
+  ["S53", "/credits", CreditsPage, null, "public-learning"],
+  ["S54", "/resources", ResourcesPage, STAFF, "content"],
+  ["S55", "/kana-game", KanaGamePage, LEARNING],
   ["S56", "/teacher/team-game", Classes.TeamGamePage, ["Teacher"], "teacher"],
   ["S64", "/forgot-password", Account.ForgotPasswordPage, null, "auth"],
   [

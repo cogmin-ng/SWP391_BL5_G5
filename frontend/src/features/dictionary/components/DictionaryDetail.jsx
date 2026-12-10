@@ -11,6 +11,7 @@ import {
   ui,
 } from "../../../shared/components/ui/Ui.jsx";
 import { ReportDialog } from "../../reports/index.js";
+import styles from "./DictionaryBrowser.module.css";
 export function DictionaryDetail({ entry, user }) {
   const [report, setReport] = useState(false);
   const [animation, setAnimation] = useState(false);
@@ -54,11 +55,13 @@ export function DictionaryDetail({ entry, user }) {
           )}
           <AudioPlayer src={entry.audio} />
           <div className={ui.row}>
-            <ButtonLink
-              to={`/writing/${entry.id}?returnTo=/${entry.kind === "word" ? "words" : "characters"}/${entry.id}`}
+            {entry.group !== "combined" && <ButtonLink
+              to={`/writing/${entry.id}?${new URLSearchParams({
+                kind: entry.kind, returnTo: `/${entry.kind === "word" ? "words" : "characters"}/${entry.id}`,
+              })}`}
             >
               {learner ? "Luyện viết" : "Thử viết"}
-            </ButtonLink>
+            </ButtonLink>}
             {learner && (
               <Button onClick={() => setReport(true)} variant="tertiary">
                 Báo lỗi
@@ -80,20 +83,25 @@ export function DictionaryDetail({ entry, user }) {
           <small>{entry.source}</small>
         </Card>
       )}
-      {entry.kind !== "word" && (
+      {entry.kind !== "word" && entry.group !== "combined" && (
         <Card title="Cách viết">
-          <Button variant="secondary" onClick={() => setAnimation(!animation)}>
-            {animation ? "Dừng hoạt ảnh mẫu" : "Xem thứ tự nét mẫu"}
-          </Button>
-          {animation && (
-            <InlineNotice>
-              Minh họa thứ tự nét mô phỏng:{" "}
-              {Array.from({ length: entry.strokes || 2 }, (_, i) => i + 1).join(
-                " → ",
+          {entry.strokePaths?.length ? (
+            <>
+              <Button variant="secondary" onClick={() => setAnimation(!animation)}
+                aria-expanded={animation}>
+                {animation ? "Dừng hoạt ảnh" : "Xem thứ tự nét"}
+              </Button>
+              {animation && (
+                <svg className={ui.glyph} viewBox="0 0 109 109" width="180" height="180"
+                  role="img" aria-label={`Thứ tự ${entry.strokePaths.length} nét của chữ ${entry.text}`}>
+                  {entry.strokePaths.map((path, index) => (
+                    <path key={index} d={path} pathLength="1"
+                      className={styles.animatedStroke} style={{ "--stroke-index": index }} />
+                  ))}
+                </svg>
               )}
-              . Dữ liệu KanjiVG chưa tích hợp.
-            </InlineNotice>
-          )}
+            </>
+          ) : <InlineNotice>Chưa có dữ liệu thứ tự nét.</InlineNotice>}
         </Card>
       )}
       {learner && entry.kind === "kanji" && (

@@ -15,6 +15,18 @@ const rows = [
   ["b", "ばびぶべぼ", ["ba", "bi", "bu", "be", "bo"]],
   ["p", "ぱぴぷぺぽ", ["pa", "pi", "pu", "pe", "po"]],
 ];
+const kanaAudioDirectory = "/audio/kana/";
+const combinationSounds = [
+  "kya", "kyu", "kyo", "sha", "shu", "sho", "cha", "chu", "cho",
+  "nya", "nyu", "nyo", "hya", "hyu", "hyo", "mya", "myu", "myo",
+  "rya", "ryu", "ryo", "gya", "gyu", "gyo", "ja", "ju", "jo",
+  "bya", "byu", "byo", "pya", "pyu", "pyo",
+];
+const combinationFiles = {
+  sha: "sya", shu: "syu", sho: "syo",
+  cha: "cya", chu: "cyu", cho: "cyo",
+  ja: "zya", ju: "zyu", jo: "zyo",
+};
 export const kana = ["hiragana", "katakana"].flatMap((table) =>
   rows.flatMap(([row, chars, sounds], index) =>
     [...chars].map((char, i) => ({
@@ -32,8 +44,8 @@ export const kana = ["hiragana", "katakana"].flatMap((table) =>
       level: "Nhập môn",
       meaning: sounds[i],
       strokes: char === "あ" ? 3 : 2,
-      source: "Mẫu tự biên soạn; nét viết mô phỏng",
-      audio: null,
+      source: "KanjiVG · FUN Japanese Learning",
+      audio: `${kanaAudioDirectory}${index < 10 ? "seion" : row === "p" ? "handakuon" : "dakuon"}/${char === "ぢ" ? "di" : char === "づ" ? "du" : sounds[i]}.mp3`,
     })),
   ),
 );
@@ -83,43 +95,9 @@ export const combinations = [
         : [...text]
             .map((c) => String.fromCharCode(c.charCodeAt(0) + 96))
             .join(""),
-    reading: [
-      "kya",
-      "kyu",
-      "kyo",
-      "sha",
-      "shu",
-      "sho",
-      "cha",
-      "chu",
-      "cho",
-      "nya",
-      "nyu",
-      "nyo",
-      "hya",
-      "hyu",
-      "hyo",
-      "mya",
-      "myu",
-      "myo",
-      "rya",
-      "ryu",
-      "ryo",
-      "gya",
-      "gyu",
-      "gyo",
-      "ja",
-      "ju",
-      "jo",
-      "bya",
-      "byu",
-      "byo",
-      "pya",
-      "pyu",
-      "pyo",
-    ][i],
+    reading: combinationSounds[i],
     level: "Nhập môn",
-    audio: null,
+    audio: `${kanaAudioDirectory}yoon/${combinationFiles[combinationSounds[i]] || combinationSounds[i]}.mp3`,
   })),
 );
 export const topics = [

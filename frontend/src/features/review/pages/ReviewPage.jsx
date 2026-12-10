@@ -4,7 +4,6 @@ import {
   PageHeader, Card, Button, ButtonLink, AsyncPanel, StatusBadge, JapaneseText, ui,
 } from "../../../shared/components/ui/Ui.jsx";
 import { FormField } from "../../../shared/components/forms/FormField.jsx";
-import { dueLearningItems } from "../../learning/index.js";
 
 const kinds = {
   kana: "Kana", kanji: "Kanji", word: "Từ vựng", grammar: "Ngữ pháp",
@@ -14,17 +13,16 @@ const date = new Intl.DateTimeFormat("vi-VN", {
 });
 
 export function ReviewPage() {
-  const resource = useResource("listLearning");
+  const resource = useResource("getReviewQueue");
   const [kind, setKind] = useState("all");
-  const data = resource.data;
-  const due = data ? dueLearningItems(data) : [];
-  const visible = kind === "all" ? due : due.filter((item) => item.kind === kind);
+  const due = resource.data;
+  const visible = kind === "all" ? due : due?.filter((item) => item.kind === kind);
   return (
     <>
-      <PageHeader title="Ôn tập hôm nay" description={data ? `${due.length} mục đến hạn` : undefined}>
+      <PageHeader title="Ôn tập hôm nay" description={due ? `${due.length} mục đến hạn` : undefined}>
         <ButtonLink variant="secondary" to="/quiz">Thiết lập Quiz</ButtonLink>
       </PageHeader>
-      {!data ? (
+      {!due ? (
         <AsyncPanel {...resource} message={resource.error} onRetry={resource.reload} />
       ) : (
         <Card title="Mục cần ôn">
@@ -47,11 +45,10 @@ export function ReviewPage() {
               <div>
                 <h3><JapaneseText text={item.text} /></h3>
                 {item.meaning && <p>{item.meaning}</p>}
-                <p>Mức {data.progress[item.id].level} · Hạn ôn{" "}
-                  <time dateTime={data.progress[item.id].due}>
-                    {date.format(new Date(data.progress[item.id].due))}
-                  </time>
-                </p>
+                <p>Mức {item.mastery.level}{item.mastery.due && <>
+                  {" · Hạn ôn "}
+                  <time dateTime={item.mastery.due}>{date.format(new Date(item.mastery.due))}</time>
+                </>}</p>
                 <StatusBadge>{kinds[item.kind]}</StatusBadge>
               </div>
               <div className={ui.row}>
@@ -59,8 +56,8 @@ export function ReviewPage() {
                   <ButtonLink to={`/grammar/${item.id}?returnTo=/review`}>Ôn bài tập</ButtonLink>
                 ) : (
                   <>
-                    <ButtonLink to={`/writing/${item.id}?returnTo=/review`}>Ôn viết</ButtonLink>
-                    <ButtonLink variant="secondary" to={`/quiz?kind=${item.kind}&returnTo=/review`}>Quiz</ButtonLink>
+                    <ButtonLink to={`/writing/${item.id}?${new URLSearchParams({ kind: item.kind, returnTo: "/review" })}`}>Ôn viết</ButtonLink>
+                    <ButtonLink variant="secondary" to={`/quiz?${new URLSearchParams({ kind: item.kind, level: item.level, returnTo: "/review" })}`}>Quiz</ButtonLink>
                   </>
                 )}
               </div>

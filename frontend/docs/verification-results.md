@@ -1,5 +1,15 @@
 # Kết quả kiểm chứng thực tế — 09/12/2026
 
+## Rà soát BF-02 theo FE_RULES — 10/12/2026
+
+| Kiểm tra | Kết quả |
+|---|---|
+| Vitest | 126/126 test đạt. Có kiểm tra phản hồi bài phát âm mẫu qua mock gateway, lỗi tải trò chơi và thử lại. |
+| HTTP mẫu | Fixture v0.3 yêu cầu phản hồi được inject từ test. Tài liệu và bản chạy dùng gateway demo trong khi chờ hợp đồng API chính thức. |
+| Lint, build, kiến trúc | Đạt. Architecture check giữ nguyên, gồm 60 Page và 18 thư mục dành sẵn. |
+| Microsoft Edge ở 360 px và 1280 px | S07, S09, S12, S24, S52 và S55 không tràn ngang. S09 tắt hoạt ảnh nét khi bật giảm chuyển động. Không phát sinh request REST từ bản demo. |
+| Luyện viết trên Edge | Trong phiên viewport cố định, đi từ bảng Kana đến luyện viết, hoàn thành chữ あ và thấy mức 1/5 ở Tiến độ. Edge đọc được audio mẫu và kiểm tra 51 nét tham chiếu. |
+
 ## Kiểm tra sau đợt cập nhật UI/UX
 
 | Kiểm tra | Kết quả |
