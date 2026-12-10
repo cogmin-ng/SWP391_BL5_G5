@@ -1,7 +1,9 @@
 /**
  * @typedef {{id:string,passed:boolean,before:Object,after:Object,xp:number,message:string}} WritingResult
  * Provisional frontend UI contract, not approved backend DTO/OpenAPI.
- * Methods: getItem(id), recordLearning({operationId,itemId,activity,passed}); handwriting scoring is explicitly simulated.
+ * Methods: getItem(id) provides SVG paths in a 109 × 109 viewBox.
+ * submitWriting({operationId,itemId,kind,mode,strokes,mistakes,usedHint,previousMastery}).
+ * Each stroke contains a zero-based character_index and ordered {x,y} points in the same viewBox.
  * Async result: ready data or error with {code,message}; loading/busy/retry stay in UI.
- * Implementation is injected at app/providers.jsx; actual mock code lives in mocks/implementations.
+ * MockGateway records local scoring, while HttpGateway sends the strokes for server scoring.
  */

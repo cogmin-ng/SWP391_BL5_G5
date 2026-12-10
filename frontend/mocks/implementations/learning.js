@@ -102,6 +102,7 @@ export function learningActions(ctx) {
   }
   return {
     listLearning,
+    getLearningProgress: listLearning,
     listKana() {
       const { items, progress } = listLearning();
       return { items: items.filter((item) => item.kind === "kana"), progress };
@@ -136,6 +137,17 @@ export function learningActions(ctx) {
       return { ...point, current, mastery: s.progress[s.userId]?.[point.id] };
     },
     recordLearning: record,
+    submitWriting({ operationId, itemId, mode, mistakes, usedHint }) {
+      const result = record({
+        operationId, itemId,
+        activity: mode === "trace" ? "trace" : "writing",
+        passed: mistakes <= 2 && !usedHint,
+      });
+      return {
+        ...result,
+        message: result.message.replace(" lượt đạt mô phỏng", " lượt đạt"),
+      };
+    },
     submitGrammar({ pointId, versionId, answers, operationId }) {
       need(["Learner", "Teacher"]);
       const point = s.grammar.find((g) => g.id === pointId);

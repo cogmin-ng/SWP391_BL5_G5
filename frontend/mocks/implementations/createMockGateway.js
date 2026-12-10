@@ -179,6 +179,7 @@ export function createMockGateway(initialScenario = "guest", { rememberStorage }
   const reads = new Set([
     "listLearning",
     "listKana",
+    "getLearningProgress",
     "getItem",
     "getGrammar",
     "getQuiz",

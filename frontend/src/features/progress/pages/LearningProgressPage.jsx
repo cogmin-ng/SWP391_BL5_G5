@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useResource } from "../../../shared/hooks/useResource.js";
 import { useGateway } from "../../../shared/hooks/GatewayContext.js";
 import {
@@ -14,44 +15,49 @@ import {
 import { FormField } from "../../../shared/components/forms/FormField.jsx";
 import { masteryPercent } from "../../learning/index.js";
 export function LearningProgressPage() {
-  const r = useResource("listLearning");
   const { user } = useGateway();
-  const [level, setLevel] = useState("N5");
+  const [params, setParams] = useSearchParams();
+  const levelParam = params.get("level");
+  const practicedItem = params.get("item");
+  const level = levelParam === "FOUNDATION" || levelParam === "N4" ? levelParam : "N5";
+  const r = useResource("getLearningProgress", level);
+  const kana = level === "FOUNDATION";
   const [range, setRange] = useState("7");
   const d = r.data;
   const items =
     d?.items.filter(
-      (i) => i.level === level && ["kanji", "word"].includes(i.kind),
+      (i) => kana ? i.kind === "kana" && i.group !== "combined"
+        : i.level === level && ["kanji", "word"].includes(i.kind),
     ) || [];
   const p = d?.progress || {};
+  const recent = items.find((item) => item.id === practicedItem);
+  const rows = recent ? [recent, ...items.filter((item) => item !== recent)] : items;
   const percent = masteryPercent(items, p);
+  const summary = d?.summary || user;
   return (
     <>
-      <PageHeader
-        title="Nhìn lại hành trình của bạn"
-        description="Mỗi lần quay lại đều đáng ghi nhận. Tất cả tiến độ dưới đây là dữ liệu mẫu."
-      />
+      <PageHeader title="Nhìn lại hành trình của bạn" />
       {d ? (
         <>
           <div className={ui.grid}>
             <Card title="Nhịp học">
               <p>
-                Streak hiện tại: {user.streak || 0} ngày · Kỷ lục:{" "}
-                {user.bestStreak || 0} ngày
+                Streak hiện tại: {summary.streak || 0} ngày · Kỷ lục:{" "}
+                {summary.bestStreak || 0} ngày
               </p>
               <p>
-                {user.xp || 0} XP · Cấp người học{" "}
-                {Math.floor((user.xp || 0) / 500) + 1}
+                {summary.xp || 0} XP · Cấp người học{" "}
+                {summary.level ?? Math.floor((summary.xp || 0) / 500) + 1}
               </p>
               <ProgressIndicator
-                value={(user.xp || 0) % 500}
+                value={(summary.xp || 0) % 500}
                 total={500}
                 label="Tiến tới cấp tiếp theo"
               />
             </Card>
             <Card title="Những dấu mốc nhỏ">
-              {user.badges?.length ? (
-                user.badges.map((b) => <StatusBadge key={b}>{b}</StatusBadge>)
+              {summary.badges?.length ? (
+                summary.badges.map((b) => <StatusBadge key={b}>{b}</StatusBadge>)
               ) : (
                 <p>Chưa có huy hiệu. Huy hiệu đã đạt được giữ vĩnh viễn.</p>
               )}
@@ -61,21 +67,23 @@ export function LearningProgressPage() {
             <FormField
               label="Cấp JLPT"
               as="select"
-              options={["N5", "N4"]}
+              options={[{ value: "FOUNDATION", label: "Nhập môn · Kana" }, "N5", "N4"]}
               value={level}
-              onChange={(e) => setLevel(e.target.value)}
+              onChange={(e) => setParams({ level: e.target.value }, { replace: true })}
             />
-            <ProgressIndicator
-              value={percent || 0}
-              total={percent === null ? 0 : 100}
-              label="Kanji & từ đã thuộc (mức từ 4)"
-            />
+            {kana ? ["hiragana", "katakana"].map((table) => (
+              <ProgressIndicator key={table} label={table === "hiragana" ? "Đã thuộc Hiragana" : "Đã thuộc Katakana"}
+                total={71} value={items.filter((i) => i.table === table && (p[i.id]?.level || 0) >= 4).length} />
+            )) : (
+              <ProgressIndicator value={percent || 0} total={percent === null ? 0 : 100}
+                label="Kanji & từ đã thuộc (mức từ 4)" />
+            )}
             <DataTable
               caption="Tiến độ cá nhân"
-              rows={items}
+              rows={rows}
               columns={[
                 { key: "text", label: "Mục" },
-                { key: "meaning", label: "Nghĩa" },
+                { key: kana ? "reading" : "meaning", label: kana ? "Cách đọc" : "Nghĩa" },
                 {
                   key: "mastery",
                   label: "Mức",

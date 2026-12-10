@@ -1,14 +1,30 @@
 import { useRef } from "react";
+import { matchesStroke } from "../model/strokeRecognition.js";
 import styles from "./WritingWorkspace.module.css";
-export function WritingPad({ paths, onStroke, ghost, guide, strokeIndex, grid = true }) {
+const scale = 400 / 109;
+
+export function WritingPad({ paths, onStroke, showGuide, guide, strokeIndex, grid = true, disabled }) {
   const ref = useRef(null);
   const current = useRef([]);
   const line = useRef(null);
+  const expected = useRef(null);
+  const pointer = useRef(null);
   const currentGuide = guide?.[strokeIndex];
   const start = currentGuide?.match(/^M\s*([\d.]+)[,\s]+([\d.]+)/);
   function point(e) {
     const r = ref.current.getBoundingClientRect();
-    return `${Math.round(((e.clientX - r.left) / r.width) * 400)},${Math.round(((e.clientY - r.top) / r.height) * 400)}`;
+    return {
+      x: Math.round(((e.clientX - r.left) / r.width) * 109 * 100) / 100,
+      y: Math.round(((e.clientY - r.top) / r.height) * 109 * 100) / 100,
+    };
+  }
+  function draw() {
+    line.current?.setAttribute("points", current.current.map(({ x, y }) => `${x},${y}`).join(" "));
+  }
+  function clear() {
+    current.current = [];
+    pointer.current = null;
+    draw();
   }
   return (
     <svg
@@ -18,26 +34,30 @@ export function WritingPad({ paths, onStroke, ghost, guide, strokeIndex, grid = 
       role="img"
       aria-label="Vùng viết bằng chuột, ngón tay hoặc bút"
       onPointerDown={(e) => {
+        if (disabled || !currentGuide || pointer.current !== null || e.button !== 0) return;
         e.preventDefault();
         e.currentTarget.setPointerCapture(e.pointerId);
+        pointer.current = e.pointerId;
         current.current = [point(e)];
-        line.current?.setAttribute("points", current.current.join(" "));
+        draw();
       }}
       onPointerMove={(e) => {
-        if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+        if (pointer.current !== e.pointerId) return;
         current.current.push(point(e));
-        line.current?.setAttribute("points", current.current.join(" "));
+        draw();
       }}
       onPointerUp={(e) => {
-        if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+        if (pointer.current !== e.pointerId) return;
+        const points = [...current.current, point(e)];
+        clear();
         e.currentTarget.releasePointerCapture(e.pointerId);
-        if (current.current.length > 1) onStroke(current.current.join(" "));
-        current.current = [];
-        line.current?.setAttribute("points", "");
+        onStroke(points, matchesStroke(points, expected.current));
       }}
-      onPointerCancel={() => {
-        current.current = [];
-        line.current?.setAttribute("points", "");
+      onLostPointerCapture={(e) => {
+        if (pointer.current === e.pointerId) clear();
+      }}
+      onPointerCancel={(e) => {
+        if (pointer.current === e.pointerId) clear();
       }}
     >
       {grid && (
@@ -47,8 +67,9 @@ export function WritingPad({ paths, onStroke, ghost, guide, strokeIndex, grid = 
           strokeDasharray="8 8"
         />
       )}
-      {guide && (
-        <g transform="scale(3.66972477)" aria-hidden="true">
+      {currentGuide && <path ref={expected} d={currentGuide} visibility="hidden" aria-hidden="true" />}
+      {showGuide && guide && (
+        <g transform={`scale(${scale})`} aria-hidden="true">
           {guide.map((d, index) => (
             <path key={index} d={d} className={styles.guidePath} />
           ))}
@@ -70,37 +91,13 @@ export function WritingPad({ paths, onStroke, ghost, guide, strokeIndex, grid = 
           )}
         </g>
       )}
-      {ghost && !guide && (
-        <text
-          x="200"
-          y="290"
-          textAnchor="middle"
-          fontFamily="var(--font-jp)"
-          fontSize="240"
-          fill="var(--border)"
-        >
-          {ghost}
-        </text>
-      )}
-      {paths.map((p, i) => (
-        <polyline
-          key={i}
-          points={p}
-          fill="none"
-          stroke="var(--primary)"
-          strokeWidth="7"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      ))}
-      <polyline
-        ref={line}
-        fill="none"
-        stroke="var(--primary)"
-        strokeWidth="7"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      <g transform={`scale(${scale})`} fill="none" stroke="var(--primary)" strokeWidth="1.9"
+        strokeLinecap="round" strokeLinejoin="round">
+        {paths.map((points, i) => (
+          <polyline key={i} points={points.map(({ x, y }) => `${x},${y}`).join(" ")} />
+        ))}
+        <polyline ref={line} />
+      </g>
     </svg>
   );
 }
