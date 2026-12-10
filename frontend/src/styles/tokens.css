@@ -1,0 +1,13 @@
+:root {
+  --canvas: #f8f5ed;
+  --surface: #fffef9;
+  --ink: #203d34;
+  --muted: #5b6860;
+  --accent: #1f5e54;
+  --line: #dedfd3;
+  --wash: #e8f0e6;
+  --tile: #faf9f3;
+  --font-jp: "Yu Mincho", "Noto Serif JP", "Hiragino Mincho ProN", "Meiryo", serif;
+  --font-display: Georgia, "Times New Roman", serif;
+  --font-ui: "Segoe UI", system-ui, sans-serif;
+}

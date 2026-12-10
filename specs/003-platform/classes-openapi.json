@@ -1,0 +1,2052 @@
+{
+  "paths": {
+    "/api/v1/teachers": {
+      "get": {
+        "tags": [
+          "Giáo viên và lớp học"
+        ],
+        "summary": "Tra bảng giáo viên công khai",
+        "operationId": "listTeacherDirectory",
+        "parameters": [
+          {
+            "name": "region",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "specialty",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thao tác thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TeacherProfile"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu gửi không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teachers/{teacherId}": {
+      "get": {
+        "tags": [
+          "Giáo viên và lớp học"
+        ],
+        "summary": "Xem hồ sơ công khai",
+        "operationId": "readTeacherDirectoryProfile",
+        "parameters": [
+          {
+            "name": "teacherId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thao tác thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeacherProfile"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu gửi không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teacher-applications": {
+      "get": {
+        "tags": [
+          "Giáo viên và lớp học"
+        ],
+        "summary": "Xem đơn của mình hoặc toàn bộ đơn với quyền Admin",
+        "operationId": "listTeacherApplications",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thao tác thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu gửi không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Phiên đăng nhập không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Quyền hoặc trạng thái tài khoản không phù hợp",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Bản ghi không có hoặc không thuộc quyền truy cập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Không thể thực hiện thao tác ở trạng thái hiện tại",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Giáo viên và lớp học"
+        ],
+        "summary": "Nộp đơn giáo viên",
+        "operationId": "submitTeacherApplication",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeacherApplicationInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Thao tác thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu gửi không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Phiên đăng nhập không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Quyền hoặc trạng thái tài khoản không phù hợp",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Bản ghi không có hoặc không thuộc quyền truy cập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Không thể thực hiện thao tác ở trạng thái hiện tại",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teacher-applications/{applicationId}": {
+      "patch": {
+        "tags": [
+          "Giáo viên và lớp học"
+        ],
+        "summary": "Rút, duyệt, từ chối, tạm ngưng hoặc khôi phục đơn",
+        "operationId": "transitionTeacherApplication",
+        "parameters": [
+          {
+            "name": "applicationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeacherDecision"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thao tác thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu gửi không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Phiên đăng nhập không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Quyền hoặc trạng thái tài khoản không phù hợp",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Bản ghi không có hoặc không thuộc quyền truy cập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Không thể thực hiện thao tác ở trạng thái hiện tại",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/classes": {
+      "get": {
+        "tags": [
+          "Giáo viên và lớp học"
+        ],
+        "summary": "Xem lớp sở hữu và lớp đang tham gia",
+        "operationId": "listMyClasses",
+        "responses": {
+          "200": {
+            "description": "Thao tác thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu gửi không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Phiên đăng nhập không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Quyền hoặc trạng thái tài khoản không phù hợp",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Bản ghi không có hoặc không thuộc quyền truy cập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Không thể thực hiện thao tác ở trạng thái hiện tại",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Giáo viên và lớp học"
+        ],
+        "summary": "Tạo lớp học",
+        "operationId": "createClassroom",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClassroomInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Thao tác thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu gửi không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Phiên đăng nhập không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Quyền hoặc trạng thái tài khoản không phù hợp",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Bản ghi không có hoặc không thuộc quyền truy cập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Không thể thực hiện thao tác ở trạng thái hiện tại",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/classes/join": {
+      "post": {
+        "tags": [
+          "Giáo viên và lớp học"
+        ],
+        "summary": "Tham gia lớp khi chấp nhận thông báo quyền dữ liệu",
+        "operationId": "joinClassroom",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClassJoin"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Thao tác thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu gửi không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Phiên đăng nhập không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Quyền hoặc trạng thái tài khoản không phù hợp",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Bản ghi không có hoặc không thuộc quyền truy cập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Không thể thực hiện thao tác ở trạng thái hiện tại",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/classes/options": {
+      "get": {
+        "tags": [
+          "Giáo viên và lớp học"
+        ],
+        "summary": "Tìm đề hoặc mục học ngân hàng để giao bài",
+        "operationId": "listAssignmentChoices",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thao tác thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu gửi không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Phiên đăng nhập không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Quyền hoặc trạng thái tài khoản không phù hợp",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Bản ghi không có hoặc không thuộc quyền truy cập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Không thể thực hiện thao tác ở trạng thái hiện tại",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/classes/projection": {
+      "get": {
+        "tags": ["Giáo viên và lớp học"],
+        "operationId": "readClassProjectionQuiz",
+        "summary": "Lấy nội dung câu hỏi cho chế độ đấu nhóm ẩn danh",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "enum": ["KANA", "KANJI"] }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dữ liệu câu hỏi dùng cho máy chiếu, chỉ giáo viên truy cập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["id", "label", "answer", "level_code"],
+                    "properties": {
+                      "id": { "type": "integer" },
+                      "label": { "type": "string" },
+                      "answer": { "type": "string" },
+                      "level_code": { "type": "string" },
+                      "meanings": { "type": "array", "items": { "type": "string" } }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "description": "Loại chữ không hợp lệ" },
+          "401": { "description": "Chưa đăng nhập" },
+          "403": { "description": "Chưa có quyền giáo viên" }
+        }
+      }
+    },
+    "/api/v1/classes/{classroomId}": {
+      "get": {
+        "tags": [
+          "Giáo viên và lớp học"
+        ],
+        "summary": "Xem thông tin lớp và bài giao",
+        "operationId": "readClassroom",
+        "parameters": [
+          {
+            "name": "classroomId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thao tác thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu gửi không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Phiên đăng nhập không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Quyền hoặc trạng thái tài khoản không phù hợp",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Bản ghi không có hoặc không thuộc quyền truy cập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Không thể thực hiện thao tác ở trạng thái hiện tại",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Giáo viên và lớp học"
+        ],
+        "summary": "Sửa, đóng, khôi phục hoặc sinh lại mã lớp",
+        "operationId": "changeClassroom",
+        "parameters": [
+          {
+            "name": "classroomId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClassroomChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thao tác thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu gửi không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Phiên đăng nhập không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Quyền hoặc trạng thái tài khoản không phù hợp",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Bản ghi không có hoặc không thuộc quyền truy cập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Không thể thực hiện thao tác ở trạng thái hiện tại",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/classes/{classroomId}/membership": {
+      "delete": {
+        "tags": [
+          "Giáo viên và lớp học"
+        ],
+        "summary": "Rời lớp",
+        "operationId": "leaveClassroom",
+        "parameters": [
+          {
+            "name": "classroomId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Thao tác thành công"
+          },
+          "400": {
+            "description": "Dữ liệu gửi không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Phiên đăng nhập không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Quyền hoặc trạng thái tài khoản không phù hợp",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Bản ghi không có hoặc không thuộc quyền truy cập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Không thể thực hiện thao tác ở trạng thái hiện tại",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/classes/{classroomId}/members/{learnerId}": {
+      "patch": {
+        "tags": [
+          "Giáo viên và lớp học"
+        ],
+        "summary": "Xóa hoặc bỏ chặn học viên của lớp mình",
+        "operationId": "changeClassMember",
+        "parameters": [
+          {
+            "name": "classroomId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "learnerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClassMemberChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Thao tác thành công"
+          },
+          "400": {
+            "description": "Dữ liệu gửi không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Phiên đăng nhập không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Quyền hoặc trạng thái tài khoản không phù hợp",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Bản ghi không có hoặc không thuộc quyền truy cập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Không thể thực hiện thao tác ở trạng thái hiện tại",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/classes/{classroomId}/assignments": {
+      "post": {
+        "tags": [
+          "Giáo viên và lớp học"
+        ],
+        "summary": "Tạo bài giao bộ chữ, ngữ pháp hoặc đề thi",
+        "operationId": "createClassAssignment",
+        "parameters": [
+          {
+            "name": "classroomId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignmentInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Thao tác thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassAssignment"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu gửi không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Phiên đăng nhập không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Quyền hoặc trạng thái tài khoản không phù hợp",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Bản ghi không có hoặc không thuộc quyền truy cập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Không thể thực hiện thao tác ở trạng thái hiện tại",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/classes/{classroomId}/assignments/{assignmentId}": {
+      "patch": {
+        "tags": [
+          "Giáo viên và lớp học"
+        ],
+        "summary": "Sửa hạn hoặc đóng bài giao",
+        "operationId": "changeClassAssignment",
+        "parameters": [
+          {
+            "name": "classroomId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "assignmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignmentChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thao tác thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassAssignment"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu gửi không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Phiên đăng nhập không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Quyền hoặc trạng thái tài khoản không phù hợp",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Bản ghi không có hoặc không thuộc quyền truy cập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Không thể thực hiện thao tác ở trạng thái hiện tại",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/classes/{classroomId}/assignments/{assignmentId}/submission": {
+      "post": {
+        "tags": [
+          "Giáo viên và lớp học"
+        ],
+        "summary": "Bắt đầu và kiểm tra tiêu chí nộp bài",
+        "operationId": "changeOwnClassSubmission",
+        "parameters": [
+          {
+            "name": "classroomId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "assignmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClassSubmissionChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thao tác thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassAssignment"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu gửi không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Phiên đăng nhập không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Quyền hoặc trạng thái tài khoản không phù hợp",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Bản ghi không có hoặc không thuộc quyền truy cập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Không thể thực hiện thao tác ở trạng thái hiện tại",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/classes/{classroomId}/assignments/{assignmentId}/submissions": {
+      "get": {
+        "tags": [
+          "Giáo viên và lớp học"
+        ],
+        "summary": "Xem bảng điểm từng học viên của lớp mình",
+        "operationId": "readClassGradebook",
+        "parameters": [
+          {
+            "name": "classroomId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "assignmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thao tác thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ClassSubmission"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu gửi không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Phiên đăng nhập không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Quyền hoặc trạng thái tài khoản không phù hợp",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Bản ghi không có hoặc không thuộc quyền truy cập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Không thể thực hiện thao tác ở trạng thái hiện tại",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/classes/{classroomId}/assignments/{assignmentId}/submissions/{learnerId}": {
+      "patch": {
+        "tags": [
+          "Giáo viên và lớp học"
+        ],
+        "summary": "Ghi, thay hoặc xóa nhận xét học viên",
+        "operationId": "commentClassSubmission",
+        "parameters": [
+          {
+            "name": "classroomId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "assignmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "learnerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClassSubmissionComment"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Thao tác thành công"
+          },
+          "400": {
+            "description": "Dữ liệu gửi không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Phiên đăng nhập không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Quyền hoặc trạng thái tài khoản không phù hợp",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Bản ghi không có hoặc không thuộc quyền truy cập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Không thể thực hiện thao tác ở trạng thái hiện tại",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/classes/{classroomId}/assignments/{assignmentId}/submissions.csv": {
+      "get": {
+        "tags": [
+          "Giáo viên và lớp học"
+        ],
+        "summary": "Xuất CSV bảng điểm của lớp mình",
+        "operationId": "downloadClassGradebook",
+        "parameters": [
+          {
+            "name": "classroomId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "assignmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thao tác thành công",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu gửi không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Phiên đăng nhập không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Quyền hoặc trạng thái tài khoản không phù hợp",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Bản ghi không có hoặc không thuộc quyền truy cập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Không thể thực hiện thao tác ở trạng thái hiện tại",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "TeacherApplicationInput": {
+        "type": "object",
+        "required": [
+          "experience",
+          "specialty",
+          "region",
+          "contactChannel"
+        ],
+        "properties": {
+          "experience": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "certificate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200
+          },
+          "specialty": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "region": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "contactChannel": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "experiencePublic": {
+            "type": "boolean"
+          },
+          "certificatePublic": {
+            "type": "boolean"
+          },
+          "contactPublic": {
+            "type": "boolean"
+          }
+        }
+      },
+      "TeacherDecision": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "WITHDRAW",
+              "APPROVE",
+              "REJECT",
+              "SUSPEND",
+              "RESTORE"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        }
+      },
+      "ClassroomInput": {
+        "type": "object",
+        "required": [
+          "className"
+        ],
+        "properties": {
+          "className": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500
+          }
+        }
+      },
+      "ClassroomChange": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "EDIT",
+              "ARCHIVE",
+              "RESTORE",
+              "ROTATE_CODE"
+            ]
+          },
+          "className": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500
+          }
+        }
+      },
+      "ClassJoin": {
+        "type": "object",
+        "required": [
+          "joinCode",
+          "consent"
+        ],
+        "properties": {
+          "joinCode": {
+            "type": "string",
+            "pattern": "^[A-Z0-9]{6}$"
+          },
+          "consent": {
+            "const": true
+          }
+        }
+      },
+      "ClassMemberChange": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "REMOVE",
+              "UNBLOCK"
+            ]
+          }
+        }
+      },
+      "AssignmentInput": {
+        "type": "object",
+        "required": [
+          "assignmentType",
+          "title",
+          "dueAt"
+        ],
+        "properties": {
+          "assignmentType": {
+            "type": "string",
+            "enum": [
+              "KANA_SET",
+              "KANJI_SET",
+              "GRAMMAR_SET",
+              "EXAM",
+              "GENERATED_EXAM"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "dueAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "itemIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "uniqueItems": true,
+            "maxItems": 100
+          },
+          "examId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "generated": {
+            "$ref": "#/components/schemas/GeneratedExamInput"
+          }
+        }
+      },
+      "GeneratedExamInput": {
+        "type": "object",
+        "required": [
+          "levelCode",
+          "vocabularyCount",
+          "grammarReadingCount",
+          "listeningCount",
+          "vocabularyMinutes",
+          "grammarReadingMinutes",
+          "listeningMinutes"
+        ],
+        "properties": {
+          "levelCode": {
+            "type": "string",
+            "enum": [
+              "N5",
+              "N4"
+            ]
+          },
+          "vocabularyCount": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 100
+          },
+          "grammarReadingCount": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 100
+          },
+          "listeningCount": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 100
+          },
+          "vocabularyMinutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 180
+          },
+          "grammarReadingMinutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 180
+          },
+          "listeningMinutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 180
+          }
+        }
+      },
+      "AssignmentChange": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "DUE_DATE",
+              "CLOSE"
+            ]
+          },
+          "dueAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ClassSubmissionChange": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "START",
+              "SUBMIT"
+            ]
+          }
+        }
+      },
+      "ClassSubmissionComment": {
+        "type": "object",
+        "properties": {
+          "comment": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1000
+          }
+        }
+      },
+      "TeacherProfile": {
+        "type": "object",
+        "properties": {
+          "teacher_id": {
+            "type": "integer"
+          },
+          "full_name": {
+            "type": "string"
+          },
+          "specialty": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string"
+          },
+          "experience": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "certificate": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contact_channel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ClassAssignment": {
+        "type": "object",
+        "properties": {
+          "assignment_id": {
+            "type": "integer"
+          },
+          "classroom_id": {
+            "type": "integer"
+          },
+          "assignment_type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "due_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "assigned_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "CLOSED"
+            ]
+          },
+          "exam_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "submission_status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "is_late": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "teacher_comment": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ClassSubmission": {
+        "type": "object",
+        "properties": {
+          "learner_id": {
+            "type": "integer"
+          },
+          "full_name": {
+            "type": "string"
+          },
+          "member_status": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "NOT_STARTED",
+              "IN_PROGRESS",
+              "SUBMITTED",
+              "MISSED"
+            ]
+          },
+          "is_late": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "total_score": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "current_streak": {
+            "type": "integer"
+          },
+          "level_percent": {
+            "type": "integer"
+          },
+          "teacher_comment": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

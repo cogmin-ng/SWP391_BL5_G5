@@ -1,0 +1,6050 @@
+openapi: 3.1.0
+info:
+  title: Komorebi Â· API há»�c tiáº¿ng Nháº­t N5â€“N4
+  version: 0.2.0
+  description: API phase 1 cá»§a SWP391-G6. CÃ¡c luá»“ng cÃ³ tÃ i khoáº£n dÃ¹ng profile platform; báº£ng Kana há»— trá»£ cáº£ demo Ä‘á»™c láº­p.
+servers:
+  - url: /
+paths:
+  /api/v1/kana:
+    get:
+      operationId: listKana
+      summary: Xem và lọc bảng Kana
+      parameters:
+        - name: script
+          in: query
+          description: Bảng chữ. Mặc định Hiragana.
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/KanaScript'
+            default: HIRAGANA
+        - name: group
+          in: query
+          description: Bỏ trống để lấy cả ba nhóm.
+          schema:
+            $ref: '#/components/schemas/KanaGroup'
+        - name: q
+          in: query
+          description: Tìm chuỗi trong ký tự hoặc romaji, bỏ khoảng trắng hai đầu và không phân biệt hoa thường.
+          schema:
+            type: string
+            maxLength: 64
+      responses:
+        '200':
+          description: Kết quả theo thứ tự nhóm, hàng và cột. Không có kết quả thì trả danh sách rỗng.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KanaList'
+        '400':
+          description: Bộ lọc ngoài miền giá trị hoặc từ khóa quá dài.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/kana/{glyph}:
+    get:
+      operationId: getKana
+      summary: Xem chi tiết một chữ hoặc âm ghép
+      parameters:
+        - name: glyph
+          in: path
+          required: true
+          description: Ký tự Kana mã hóa UTF-8 trong URL.
+          schema:
+            type: string
+          example: あ
+      responses:
+        '200':
+          description: Mục Kana tìm được.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Kana'
+        '404':
+          description: Không có mục Kana tương ứng.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/auth/config:
+    get:
+      tags:
+        - Tài khoản
+      operationId: getAuthConfig
+      summary: Đọc cấu hình Google công khai
+      responses:
+        '200':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  googleClientId:
+                    type:
+                      - string
+                      - 'null'
+                  nonce:
+                    type:
+                      - string
+                      - 'null'
+  /api/v1/auth/session:
+    get:
+      tags:
+        - Tài khoản
+      operationId: getAccountSession
+      summary: Xem tài khoản đăng nhập hiện tại
+      responses:
+        '200':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/AccountSession'
+                  - type: 'null'
+  /api/v1/auth/register:
+    post:
+      tags:
+        - Tài khoản
+      operationId: registerLearner
+      summary: Đăng ký tài khoản Learner
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountRegistration'
+      responses:
+        '201':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountSession'
+        '400':
+          description: Dữ liệu không hợp lệ.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Đối tượng đã tồn tại hoặc chuyển trạng thái bị chặn.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/auth/login:
+    post:
+      tags:
+        - Tài khoản
+      operationId: loginAccount
+      summary: Đăng nhập bằng mật khẩu
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountCredentials'
+      responses:
+        '200':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountSession'
+        '400':
+          description: Dữ liệu không hợp lệ.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Thông tin xác thực không hợp lệ.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/auth/google:
+    post:
+      tags:
+        - Tài khoản
+      operationId: googleLoginAccount
+      summary: Đăng nhập bằng Google đã xác minh
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountGoogleCredential'
+      responses:
+        '200':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountSession'
+        '400':
+          description: Dữ liệu không hợp lệ.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Thông tin xác thực không hợp lệ.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '503':
+          description: Google chưa được cấu hình.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/auth/logout:
+    post:
+      tags:
+        - Tài khoản
+      operationId: logoutAccount
+      summary: Đăng xuất
+      responses:
+        '204':
+          description: Yêu cầu được chấp nhận.
+  /api/v1/auth/forgot-password:
+    post:
+      tags:
+        - Tài khoản
+      operationId: requestAccountOtp
+      summary: Yêu cầu OTP qua email
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountEmail'
+      responses:
+        '202':
+          description: Yêu cầu được chấp nhận.
+        '400':
+          description: Dữ liệu không hợp lệ.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '503':
+          description: Kênh email chưa được cấu hình.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/auth/reset-password:
+    post:
+      tags:
+        - Tài khoản
+      operationId: resetAccountPassword
+      summary: Xác minh OTP và đặt mật khẩu
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountPasswordReset'
+      responses:
+        '204':
+          description: Yêu cầu được chấp nhận.
+        '400':
+          description: Dữ liệu không hợp lệ.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/account/password:
+    patch:
+      tags:
+        - Tài khoản
+      operationId: changeAccountPassword
+      summary: Đổi mật khẩu
+      security:
+        - accountSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountPasswordChange'
+      responses:
+        '200':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountSession'
+        '400':
+          description: Dữ liệu không hợp lệ.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Cần đăng nhập.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Tài khoản hoặc quyền hiện tại không cho phép thao tác.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/account/profile:
+    patch:
+      tags:
+        - Tài khoản
+      operationId: updateAccountProfile
+      summary: Cập nhật tên và cài đặt học
+      security:
+        - accountSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountSettings'
+      responses:
+        '200':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountSession'
+        '400':
+          description: Dữ liệu không hợp lệ.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Cần đăng nhập.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Tài khoản hoặc quyền hiện tại không cho phép thao tác.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/account/avatar:
+    put:
+      tags:
+        - Tài khoản
+      operationId: uploadAccountAvatar
+      summary: Tải ảnh đại diện
+      security:
+        - accountSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountAvatar'
+      responses:
+        '200':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountSession'
+        '400':
+          description: Dữ liệu không hợp lệ.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Cần đăng nhập.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Tài khoản hoặc quyền hiện tại không cho phép thao tác.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    get:
+      tags:
+        - Tài khoản
+      operationId: getAccountAvatar
+      summary: Tải ảnh đại diện của tài khoản hiện tại
+      security:
+        - accountSession: []
+      responses:
+        '200':
+          description: Ảnh JPG hoặc PNG.
+          content:
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+        '401':
+          description: Cần đăng nhập.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Tài khoản hoặc quyền hiện tại không cho phép thao tác.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy dữ liệu người dùng có quyền xem.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    delete:
+      tags:
+        - Tài khoản
+      operationId: removeAccountAvatar
+      summary: Xóa ảnh đại diện
+      security:
+        - accountSession: []
+      responses:
+        '200':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountSession'
+        '401':
+          description: Cần đăng nhập.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Tài khoản hoặc quyền hiện tại không cho phép thao tác.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/account/deletion:
+    post:
+      tags:
+        - Tài khoản
+      operationId: requestAccountDeletion
+      summary: Yêu cầu xóa sau 30 ngày và đăng xuất
+      security:
+        - accountSession: []
+      responses:
+        '204':
+          description: Yêu cầu được chấp nhận.
+        '401':
+          description: Cần đăng nhập.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Tài khoản hoặc quyền hiện tại không cho phép thao tác.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Đối tượng đã tồn tại hoặc chuyển trạng thái bị chặn.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    delete:
+      tags:
+        - Tài khoản
+      operationId: cancelAccountDeletion
+      summary: Hủy yêu cầu xóa trong thời hạn
+      security:
+        - accountSession: []
+      responses:
+        '200':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountSession'
+        '401':
+          description: Cần đăng nhập.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Tài khoản hoặc quyền hiện tại không cho phép thao tác.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Đối tượng đã tồn tại hoặc chuyển trạng thái bị chặn.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/account/export:
+    get:
+      tags:
+        - Tài khoản
+      operationId: exportAccountData
+      summary: Xuất dữ liệu học của tài khoản hiện tại
+      security:
+        - accountSession: []
+      responses:
+        '200':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Cần đăng nhập.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Tài khoản hoặc quyền hiện tại không cho phép thao tác.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/notifications:
+    get:
+      tags:
+        - Tài khoản
+      operationId: listAccountNotifications
+      summary: Xem thông báo trong ứng dụng
+      security:
+        - accountSession: []
+      responses:
+        '200':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+        '401':
+          description: Cần đăng nhập.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Tài khoản hoặc quyền hiện tại không cho phép thao tác.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/notifications/{id}/read:
+    patch:
+      tags:
+        - Tài khoản
+      operationId: readAccountNotification
+      summary: Đánh dấu thông báo của mình đã đọc
+      security:
+        - accountSession: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '204':
+          description: Yêu cầu được chấp nhận.
+        '401':
+          description: Cần đăng nhập.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Tài khoản hoặc quyền hiện tại không cho phép thao tác.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy dữ liệu người dùng có quyền xem.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/feedback:
+    get:
+      tags:
+        - Tài khoản
+      operationId: listAccountFeedback
+      summary: Learner xem góp ý của mình, Content Manager xem hàng chờ
+      security:
+        - accountSession: []
+      responses:
+        '200':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+        '401':
+          description: Cần đăng nhập.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Tài khoản hoặc quyền hiện tại không cho phép thao tác.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    post:
+      tags:
+        - Tài khoản
+      operationId: createAccountFeedback
+      summary: Gửi góp ý chung
+      security:
+        - accountSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountFeedback'
+      responses:
+        '201':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Dữ liệu không hợp lệ.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Cần đăng nhập.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Tài khoản hoặc quyền hiện tại không cho phép thao tác.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/feedback/{id}:
+    patch:
+      tags:
+        - Tài khoản
+      operationId: decideAccountFeedback
+      summary: Content Manager xử lý góp ý
+      security:
+        - accountSession: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountFeedbackDecision'
+      responses:
+        '200':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Dữ liệu không hợp lệ.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Cần đăng nhập.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Tài khoản hoặc quyền hiện tại không cho phép thao tác.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy dữ liệu người dùng có quyền xem.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Đối tượng đã tồn tại hoặc chuyển trạng thái bị chặn.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/admin/accounts:
+    get:
+      tags:
+        - Tài khoản
+      operationId: listAdminAccounts
+      summary: Admin tìm và lọc tài khoản
+      security:
+        - accountSession: []
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: role
+          in: query
+          schema:
+            type: string
+            enum:
+              - LEARNER
+              - CONTENT_MANAGER
+              - ADMIN
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - ACTIVE
+              - INACTIVE
+              - PENDING_DELETION
+              - DELETED
+      responses:
+        '200':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+        '400':
+          description: Dữ liệu không hợp lệ.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Cần đăng nhập.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Tài khoản hoặc quyền hiện tại không cho phép thao tác.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    post:
+      tags:
+        - Tài khoản
+      operationId: createStaffAccount
+      summary: Admin tạo tài khoản quản trị hoặc biên tập
+      security:
+        - accountSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountAdminCreation'
+      responses:
+        '201':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Dữ liệu không hợp lệ.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Cần đăng nhập.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Tài khoản hoặc quyền hiện tại không cho phép thao tác.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Đối tượng đã tồn tại hoặc chuyển trạng thái bị chặn.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/admin/accounts/{id}:
+    patch:
+      tags:
+        - Tài khoản
+      operationId: actOnAdminAccount
+      summary: Admin vô hiệu hóa, kích hoạt hoặc mở khóa
+      security:
+        - accountSession: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountAdminAction'
+      responses:
+        '200':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Dữ liệu không hợp lệ.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Cần đăng nhập.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Tài khoản hoặc quyền hiện tại không cho phép thao tác.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy dữ liệu người dùng có quyền xem.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Đối tượng đã tồn tại hoặc chuyển trạng thái bị chặn.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/admin/audit:
+    get:
+      tags:
+        - Tài khoản
+      operationId: listAccountAudit
+      summary: Admin lọc nhật ký thao tác
+      security:
+        - accountSession: []
+      parameters:
+        - name: actorId
+          in: query
+          schema:
+            type: integer
+            format: int64
+        - name: action
+          in: query
+          schema:
+            type: string
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+        '400':
+          description: Dữ liệu không hợp lệ.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Cần đăng nhập.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Tài khoản hoặc quyền hiện tại không cho phép thao tác.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/admin/dashboard:
+    get:
+      tags:
+        - Tài khoản
+      operationId: getAccountDashboard
+      summary: Admin xem số liệu tổng quan hệ thống
+      security:
+        - accountSession: []
+      responses:
+        '200':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Cần đăng nhập.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Tài khoản hoặc quyền hiện tại không cho phép thao tác.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/practice/dashboard:
+    get:
+      tags:
+        - Luyện tập và tiến độ
+      operationId: practiceDashboard
+      summary: Xem tiến độ và tổng hợp học tập
+      security:
+        - accessCookie: []
+      responses:
+        '200':
+          description: Kết quả
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '401':
+          description: Cần đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Cần vai trò người học.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/practice/items:
+    get:
+      tags:
+        - Luyện tập và tiến độ
+      operationId: practiceItems
+      summary: Xem các mục có thể luyện
+      security:
+        - accessCookie: []
+      parameters:
+        - name: kind
+          in: query
+          schema:
+            $ref: '#/components/schemas/PracticeItemType'
+        - name: level
+          in: query
+          schema:
+            type: string
+            enum:
+              - INTRO
+              - N5
+              - N4
+        - name: q
+          in: query
+          schema:
+            type: string
+            maxLength: 64
+        - name: itemId
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+          description: Mục học đích khi đi từ từ điển, hàng ôn hoặc bài giao.
+      responses:
+        '200':
+          description: Kết quả
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Dữ liệu nhập không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Cần đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Cần vai trò người học.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/practice/queue:
+    get:
+      tags:
+        - Luyện tập và tiến độ
+      operationId: practiceQueue
+      summary: Xem mục đến hạn ôn
+      security:
+        - accessCookie: []
+      responses:
+        '200':
+          description: Kết quả
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '401':
+          description: Cần đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Cần vai trò người học.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/practice/activity:
+    get:
+      tags:
+        - Luyện tập và tiến độ
+      operationId: practiceActivity
+      summary: Xem hoạt động học theo ngày
+      security:
+        - accessCookie: []
+      parameters:
+        - name: days
+          in: query
+          schema:
+            type: integer
+            enum:
+              - 7
+              - 30
+              - 90
+          example: 7
+      responses:
+        '200':
+          description: Kết quả
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Dữ liệu nhập không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Cần đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Cần vai trò người học.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/practice/quizzes:
+    post:
+      tags:
+        - Luyện tập và tiến độ
+      operationId: createRecognitionQuiz
+      summary: Tạo quiz nhận diện 5, 10 hoặc 20 câu
+      security:
+        - accessCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateQuiz'
+      responses:
+        '201':
+          description: Đã tạo lượt luyện
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Dữ liệu nhập không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Cần đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Lượt đã đóng hoặc dữ liệu chưa đủ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Cần vai trò người học.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/practice/quizzes/{quizId}/answers:
+    post:
+      tags:
+        - Luyện tập và tiến độ
+      operationId: recordRecognitionAnswer
+      summary: Chấm và lưu một đáp án của người học
+      security:
+        - accessCookie: []
+      parameters:
+        - name: quizId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuizChoice'
+      responses:
+        '200':
+          description: Kết quả
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Dữ liệu nhập không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Cần đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy trong dữ liệu của người học
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Cần vai trò người học.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Lượt quiz hết hạn.
+  /api/v1/practice/writing:
+    post:
+      tags:
+        - Luyện tập và tiến độ
+      operationId: beginWriting
+      summary: Bắt đầu lượt viết theo nét
+      security:
+        - accessCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BeginWriting'
+      responses:
+        '201':
+          description: Đã tạo lượt luyện
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Dữ liệu nhập không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Cần đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy trong dữ liệu của người học
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Lượt đã đóng hoặc dữ liệu chưa đủ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Cần vai trò người học.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/practice/writing/{sessionId}/strokes:
+    post:
+      tags:
+        - Luyện tập và tiến độ
+      operationId: gradeStroke
+      summary: Chấm nét và lưu kết quả khi kết thúc
+      security:
+        - accessCookie: []
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StrokeInput'
+      responses:
+        '200':
+          description: Kết quả
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Dữ liệu nhập không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Cần đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy trong dữ liệu của người học
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Lượt đã đóng hoặc dữ liệu chưa đủ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Cần vai trò người học.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/practice/writing/{sessionId}/hint:
+    post:
+      tags:
+        - Luyện tập và tiến độ
+      operationId: writingHint
+      summary: Xem gợi ý và đánh dấu lượt đã dùng gợi ý
+      security:
+        - accessCookie: []
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Kết quả
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '401':
+          description: Cần đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy trong dữ liệu của người học
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Lượt đã đóng hoặc dữ liệu chưa đủ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Cần vai trò người học.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/practice/writing/{sessionId}/expire:
+    post:
+      tags:
+        - Luyện tập và tiến độ
+      operationId: expireWriting
+      summary: Kết thúc lượt thử thách đã hết giờ theo đồng hồ máy chủ
+      security:
+        - accessCookie: []
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Kết quả
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '401':
+          description: Cần đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy trong dữ liệu của người học
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Lượt đã đóng hoặc dữ liệu chưa đủ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Cần vai trò người học.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/curriculum/topics:
+    get:
+      tags:
+        - Nội dung JLPT
+      operationId: listCurriculumTopics
+      summary: Danh sách chủ đề và tiến độ theo chủ đề
+      description: 'Quyền truy cập: Công khai.'
+      parameters:
+        - name: levelCode
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - N5
+              - N4
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    post:
+      tags:
+        - Nội dung JLPT
+      operationId: createCurriculumTopic
+      summary: Tạo chủ đề
+      description: 'Quyền truy cập: Content Manager.'
+      security:
+        - komorebiSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CurriculumTopic'
+      responses:
+        '201':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Yêu cầu đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Không có quyền
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Xung đột trạng thái
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/curriculum/topics/{id}:
+    put:
+      tags:
+        - Nội dung JLPT
+      operationId: updateCurriculumTopic
+      summary: Đổi tên hoặc vị trí chủ đề
+      description: 'Quyền truy cập: Content Manager.'
+      security:
+        - komorebiSession: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CurriculumTopic'
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Yêu cầu đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Không có quyền
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Xung đột trạng thái
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/curriculum/items:
+    get:
+      tags:
+        - Nội dung JLPT
+      operationId: listCurriculumItems
+      summary: Tra cứu kanji và từ vựng
+      description: 'Quyền truy cập: Công khai.'
+      parameters:
+        - name: levelCode
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - N5
+              - N4
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: topicId
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+        - name: type
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - KANJI
+              - WORD
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/curriculum/items/{id}:
+    get:
+      tags:
+        - Nội dung JLPT
+      operationId: getCurriculumItem
+      summary: Chi tiết kanji hoặc từ vựng
+      description: 'Quyền truy cập: Công khai.'
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    put:
+      tags:
+        - Nội dung JLPT
+      operationId: updateCurriculumItem
+      summary: Sửa kanji hoặc từ và ghi lịch sử
+      description: 'Quyền truy cập: Content Manager.'
+      security:
+        - komorebiSession: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CurriculumDictionaryItem'
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Yêu cầu đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Không có quyền
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Xung đột trạng thái
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/curriculum/items/{id}/history:
+    get:
+      tags:
+        - Nội dung JLPT
+      operationId: listCurriculumItemHistory
+      summary: Lịch sử thay đổi mục từ điển
+      description: 'Quyền truy cập: Content Manager.'
+      security:
+        - komorebiSession: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Yêu cầu đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Không có quyền
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Xung đột trạng thái
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/curriculum/imports:
+    post:
+      tags:
+        - Nội dung JLPT
+      operationId: importCurriculumDictionary
+      summary: Nhập kanji và từ qua CSV hoặc JSON, trả lỗi từng dòng
+      description: 'Quyền truy cập: Content Manager.'
+      security:
+        - komorebiSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CurriculumImport'
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Yêu cầu đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Không có quyền
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Xung đột trạng thái
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/curriculum/resources:
+    get:
+      tags:
+        - Nội dung JLPT
+      operationId: listCurriculumResources
+      summary: Tài nguyên tham khảo
+      description: 'Quyền truy cập: Học viên.'
+      security:
+        - komorebiSession: []
+      parameters:
+        - name: levelCode
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - N5
+              - N4
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Yêu cầu đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Không có quyền
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Xung đột trạng thái
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    post:
+      tags:
+        - Nội dung JLPT
+      operationId: createCurriculumResource
+      summary: Thêm tài nguyên nguồn có thể xác minh
+      description: 'Quyền truy cập: Content Manager.'
+      security:
+        - komorebiSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CurriculumResource'
+      responses:
+        '201':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Yêu cầu đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Không có quyền
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Xung đột trạng thái
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/curriculum/resources/{id}:
+    delete:
+      tags:
+        - Nội dung JLPT
+      operationId: deleteCurriculumResource
+      summary: Gỡ tài nguyên tham khảo
+      description: 'Quyền truy cập: Content Manager.'
+      security:
+        - komorebiSession: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        '204':
+          description: Đã xóa
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Yêu cầu đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Không có quyền
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Xung đột trạng thái
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/curriculum/reports:
+    post:
+      tags:
+        - Nội dung JLPT
+      operationId: createCurriculumReport
+      summary: Báo lỗi nội dung
+      description: 'Quyền truy cập: Học viên.'
+      security:
+        - komorebiSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CurriculumReport'
+      responses:
+        '201':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Yêu cầu đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Không có quyền
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Xung đột trạng thái
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    get:
+      tags:
+        - Nội dung JLPT
+      operationId: listCurriculumReports
+      summary: Hàng chờ xử lý báo lỗi
+      description: 'Quyền truy cập: Content Manager hoặc Admin.'
+      security:
+        - komorebiSession: []
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Yêu cầu đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Không có quyền
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Xung đột trạng thái
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/curriculum/reports/{id}:
+    patch:
+      tags:
+        - Nội dung JLPT
+      operationId: resolveCurriculumReport
+      summary: Xử lý báo lỗi và thông báo người gửi
+      description: 'Quyền truy cập: Content Manager hoặc Admin.'
+      security:
+        - komorebiSession: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CurriculumReportResolution'
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Yêu cầu đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Không có quyền
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Xung đột trạng thái
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/curriculum/grammar:
+    get:
+      tags:
+        - Nội dung JLPT
+      operationId: listCurriculumGrammar
+      summary: Điểm ngữ pháp đã đăng có mức thuộc
+      description: 'Quyền truy cập: Học viên.'
+      security:
+        - komorebiSession: []
+      parameters:
+        - name: levelCode
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - N5
+              - N4
+        - name: filter
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - DUE
+              - MASTERED
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Yêu cầu đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Không có quyền
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Xung đột trạng thái
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/curriculum/grammar/{id}:
+    get:
+      tags:
+        - Nội dung JLPT
+      operationId: getCurriculumGrammar
+      summary: Chi tiết phiên bản ngữ pháp đang dùng
+      description: 'Quyền truy cập: Học viên.'
+      security:
+        - komorebiSession: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Yêu cầu đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Không có quyền
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Xung đột trạng thái
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/curriculum/grammar/{id}/submissions:
+    post:
+      tags:
+        - Nội dung JLPT
+      operationId: submitCurriculumGrammar
+      summary: Chấm bài tập và ghi lượt học ngữ pháp
+      description: 'Quyền truy cập: Học viên.'
+      security:
+        - komorebiSession: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CurriculumGrammarSubmission'
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Yêu cầu đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Không có quyền
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Xung đột trạng thái
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/curriculum/authoring:
+    get:
+      tags:
+        - Nội dung JLPT
+      operationId: listCurriculumAuthoring
+      summary: Danh sách câu hỏi, nhóm, đề và phiên bản cho biên tập
+      description: 'Quyền truy cập: Content Manager.'
+      security:
+        - komorebiSession: []
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Yêu cầu đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Không có quyền
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Xung đột trạng thái
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/curriculum/authoring/grammar-versions:
+    post:
+      tags:
+        - Nội dung JLPT
+      operationId: createCurriculumGrammarVersion
+      summary: Tạo bản soạn mới
+      description: 'Quyền truy cập: Content Manager.'
+      security:
+        - komorebiSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CurriculumGrammarVersion'
+      responses:
+        '201':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Yêu cầu đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Không có quyền
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Xung đột trạng thái
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/curriculum/authoring/grammar-versions/{id}:
+    put:
+      tags:
+        - Nội dung JLPT
+      operationId: updateCurriculumGrammarVersion
+      summary: Cập nhật bản soạn có thể sửa
+      description: 'Quyền truy cập: Content Manager.'
+      security:
+        - komorebiSession: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CurriculumGrammarVersion'
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Yêu cầu đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Không có quyền
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Xung đột trạng thái
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    delete:
+      tags:
+        - Nội dung JLPT
+      operationId: deleteCurriculumGrammarDraft
+      summary: Xóa phiên bản ngữ pháp nháp
+      description: 'Quyền truy cập: Content Manager.'
+      security:
+        - komorebiSession: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        '204':
+          description: Đã xóa
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Yêu cầu đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Không có quyền
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Xung đột trạng thái
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/curriculum/authoring/grammar-versions/{id}/clone:
+    post:
+      tags:
+        - Nội dung JLPT
+      operationId: cloneCurriculumGrammarVersion
+      summary: Nhân bản để tạo bản soạn mới
+      description: 'Quyền truy cập: Content Manager.'
+      security:
+        - komorebiSession: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Yêu cầu đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Không có quyền
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Xung đột trạng thái
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/curriculum/authoring/groups:
+    post:
+      tags:
+        - Nội dung JLPT
+      operationId: createCurriculumQuestionGroup
+      summary: Tạo bản soạn mới
+      description: 'Quyền truy cập: Content Manager.'
+      security:
+        - komorebiSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CurriculumQuestionGroup'
+      responses:
+        '201':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Yêu cầu đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Không có quyền
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Xung đột trạng thái
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/curriculum/authoring/groups/{id}:
+    put:
+      tags:
+        - Nội dung JLPT
+      operationId: updateCurriculumQuestionGroup
+      summary: Cập nhật bản soạn có thể sửa
+      description: 'Quyền truy cập: Content Manager.'
+      security:
+        - komorebiSession: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CurriculumQuestionGroup'
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Yêu cầu đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Không có quyền
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Xung đột trạng thái
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/curriculum/authoring/groups/{id}/clone:
+    post:
+      tags:
+        - Nội dung JLPT
+      operationId: cloneCurriculumQuestionGroup
+      summary: Nhân bản để tạo bản soạn mới
+      description: 'Quyền truy cập: Content Manager.'
+      security:
+        - komorebiSession: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Yêu cầu đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Không có quyền
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Xung đột trạng thái
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/curriculum/authoring/questions:
+    post:
+      tags:
+        - Nội dung JLPT
+      operationId: createCurriculumQuestion
+      summary: Tạo bản soạn mới
+      description: 'Quyền truy cập: Content Manager.'
+      security:
+        - komorebiSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CurriculumQuestion'
+      responses:
+        '201':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Yêu cầu đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Không có quyền
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Xung đột trạng thái
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/curriculum/authoring/questions/{id}:
+    put:
+      tags:
+        - Nội dung JLPT
+      operationId: updateCurriculumQuestion
+      summary: Cập nhật bản soạn có thể sửa
+      description: 'Quyền truy cập: Content Manager.'
+      security:
+        - komorebiSession: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CurriculumQuestion'
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Yêu cầu đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Không có quyền
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Xung đột trạng thái
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/curriculum/authoring/questions/{id}/clone:
+    post:
+      tags:
+        - Nội dung JLPT
+      operationId: cloneCurriculumQuestion
+      summary: Nhân bản để tạo bản soạn mới
+      description: 'Quyền truy cập: Content Manager.'
+      security:
+        - komorebiSession: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Yêu cầu đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Không có quyền
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Xung đột trạng thái
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/curriculum/authoring/exams:
+    post:
+      tags:
+        - Nội dung JLPT
+      operationId: createCurriculumExam
+      summary: Tạo bản soạn mới
+      description: 'Quyền truy cập: Content Manager.'
+      security:
+        - komorebiSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CurriculumExam'
+      responses:
+        '201':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Yêu cầu đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Không có quyền
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Xung đột trạng thái
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/curriculum/authoring/exams/{id}:
+    put:
+      tags:
+        - Nội dung JLPT
+      operationId: updateCurriculumExam
+      summary: Cập nhật bản soạn có thể sửa
+      description: 'Quyền truy cập: Content Manager.'
+      security:
+        - komorebiSession: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CurriculumExam'
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Yêu cầu đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Không có quyền
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Xung đột trạng thái
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    delete:
+      tags:
+        - Nội dung JLPT
+      operationId: deleteCurriculumExamDraft
+      summary: Xóa đề nháp
+      description: 'Quyền truy cập: Content Manager.'
+      security:
+        - komorebiSession: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        '204':
+          description: Đã xóa
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Yêu cầu đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Không có quyền
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Xung đột trạng thái
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/curriculum/authoring/exams/{id}/clone:
+    post:
+      tags:
+        - Nội dung JLPT
+      operationId: cloneCurriculumExam
+      summary: Nhân bản để tạo bản soạn mới
+      description: 'Quyền truy cập: Content Manager.'
+      security:
+        - komorebiSession: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Yêu cầu đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Không có quyền
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Xung đột trạng thái
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/curriculum/content/{kind}/{id}/actions:
+    post:
+      tags:
+        - Nội dung JLPT
+      operationId: transitionCurriculumContent
+      summary: Đăng, lưu trữ hoặc hậu kiểm theo quyền
+      description: 'Quyền truy cập: Content Manager hoặc Admin.'
+      security:
+        - komorebiSession: []
+      parameters:
+        - name: kind
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CurriculumContentAction'
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Yêu cầu đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Không có quyền
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Xung đột trạng thái
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/curriculum/moderation:
+    get:
+      tags:
+        - Nội dung JLPT
+      operationId: listCurriculumModeration
+      summary: Hàng chờ và nội dung có thể hậu kiểm
+      description: 'Quyền truy cập: Admin.'
+      security:
+        - komorebiSession: []
+      parameters:
+        - name: filter
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - PENDING
+              - AI_ASSISTED
+              - ALL
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Yêu cầu đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Không có quyền
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Xung đột trạng thái
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/curriculum/exams:
+    get:
+      tags:
+        - Đề thi Kana JLPT
+      operationId: listCurriculumExams
+      summary: Kho đề đã đăng
+      description: 'Quyền truy cập: Học viên.'
+      security:
+        - komorebiSession: []
+      parameters:
+        - name: levelCode
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - N5
+              - N4
+        - name: type
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - SHORT
+              - FULL
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Yêu cầu đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Không có quyền
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Xung đột trạng thái
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/curriculum/exams/{id}/attempts:
+    post:
+      tags:
+        - Đề thi Kana JLPT
+      operationId: startCurriculumAttempt
+      summary: Bắt đầu hoặc tiếp tục lượt đang mở
+      description: 'Quyền truy cập: Học viên.'
+      security:
+        - komorebiSession: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CurriculumAttemptStart'
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurriculumAttemptResult'
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Yêu cầu đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Không có quyền
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Xung đột trạng thái
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/curriculum/attempts:
+    get:
+      tags:
+        - Đề thi Kana JLPT
+      operationId: listCurriculumAttempts
+      summary: Lịch sử lượt và điểm các đề của mình
+      description: 'Quyền truy cập: Học viên.'
+      security:
+        - komorebiSession: []
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Yêu cầu đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Không có quyền
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Xung đột trạng thái
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/curriculum/attempts/{id}:
+    get:
+      tags:
+        - Đề thi Kana JLPT
+      operationId: getCurriculumAttempt
+      summary: Đọc trạng thái lượt của mình
+      description: 'Quyền truy cập: Học viên.'
+      security:
+        - komorebiSession: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurriculumAttemptResult'
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Yêu cầu đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Không có quyền
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Xung đột trạng thái
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/curriculum/attempts/{id}/answers:
+    put:
+      tags:
+        - Đề thi Kana JLPT
+      operationId: saveCurriculumAttemptAnswer
+      summary: Lưu lựa chọn và xem phản hồi nếu đang luyện
+      description: 'Quyền truy cập: Học viên.'
+      security:
+        - komorebiSession: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CurriculumAttemptAnswer'
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurriculumAttemptResult'
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Yêu cầu đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Không có quyền
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Xung đột trạng thái
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/curriculum/attempts/{id}/actions:
+    post:
+      tags:
+        - Đề thi Kana JLPT
+      operationId: advanceCurriculumAttempt
+      summary: Nộp phần hiện hành hoặc bỏ lượt
+      description: 'Quyền truy cập: Học viên.'
+      security:
+        - komorebiSession: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CurriculumAttemptAdvance'
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurriculumAttemptResult'
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Yêu cầu đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Không có quyền
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Xung đột trạng thái
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/curriculum/media:
+    post:
+      tags:
+        - Biên tập nội dung
+      operationId: uploadCurriculumMedia
+      summary: Content Manager tải MP3, PNG hoặc JPG
+      security:
+        - komorebiSession: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '201':
+          description: Đã lưu tệp
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - key
+                  - mediaType
+                properties:
+                  key:
+                    type: string
+                  mediaType:
+                    type: string
+        '400':
+          description: Tệp không đúng định dạng
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Cần đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Cần quyền biên tập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '413':
+          description: Tệp quá lớn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/curriculum/media/{id}:
+    get:
+      tags:
+        - Biên tập nội dung
+      operationId: getCurriculumMedia
+      summary: Đọc nội dung tệp đã lưu
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Nội dung ảnh hoặc âm thanh
+          content:
+            audio/mpeg:
+              schema:
+                type: string
+                format: binary
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: Tệp không tồn tại hoặc không có quyền xem
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/teachers:
+    get:
+      tags:
+        - Giáo viên và lớp học
+      summary: Tra bảng giáo viên công khai
+      operationId: listTeacherDirectory
+      parameters:
+        - name: region
+          in: query
+          schema:
+            type: string
+        - name: specialty
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Thao tác thành công
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TeacherProfile'
+        '400':
+          description: Dữ liệu gửi không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/teachers/{teacherId}:
+    get:
+      tags:
+        - Giáo viên và lớp học
+      summary: Xem hồ sơ công khai
+      operationId: readTeacherDirectoryProfile
+      parameters:
+        - name: teacherId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Thao tác thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeacherProfile'
+        '400':
+          description: Dữ liệu gửi không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/teacher-applications:
+    get:
+      tags:
+        - Giáo viên và lớp học
+      summary: Xem đơn của mình hoặc toàn bộ đơn với quyền Admin
+      operationId: listTeacherApplications
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Thao tác thành công
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        '400':
+          description: Dữ liệu gửi không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Phiên đăng nhập không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Quyền hoặc trạng thái tài khoản không phù hợp
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Bản ghi không có hoặc không thuộc quyền truy cập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Không thể thực hiện thao tác ở trạng thái hiện tại
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    post:
+      tags:
+        - Giáo viên và lớp học
+      summary: Nộp đơn giáo viên
+      operationId: submitTeacherApplication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TeacherApplicationInput'
+      responses:
+        '201':
+          description: Thao tác thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Dữ liệu gửi không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Phiên đăng nhập không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Quyền hoặc trạng thái tài khoản không phù hợp
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Bản ghi không có hoặc không thuộc quyền truy cập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Không thể thực hiện thao tác ở trạng thái hiện tại
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/teacher-applications/{applicationId}:
+    patch:
+      tags:
+        - Giáo viên và lớp học
+      summary: Rút, duyệt, từ chối, tạm ngưng hoặc khôi phục đơn
+      operationId: transitionTeacherApplication
+      parameters:
+        - name: applicationId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TeacherDecision'
+      responses:
+        '200':
+          description: Thao tác thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Dữ liệu gửi không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Phiên đăng nhập không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Quyền hoặc trạng thái tài khoản không phù hợp
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Bản ghi không có hoặc không thuộc quyền truy cập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Không thể thực hiện thao tác ở trạng thái hiện tại
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/classes:
+    get:
+      tags:
+        - Giáo viên và lớp học
+      summary: Xem lớp sở hữu và lớp đang tham gia
+      operationId: listMyClasses
+      responses:
+        '200':
+          description: Thao tác thành công
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        '400':
+          description: Dữ liệu gửi không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Phiên đăng nhập không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Quyền hoặc trạng thái tài khoản không phù hợp
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Bản ghi không có hoặc không thuộc quyền truy cập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Không thể thực hiện thao tác ở trạng thái hiện tại
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    post:
+      tags:
+        - Giáo viên và lớp học
+      summary: Tạo lớp học
+      operationId: createClassroom
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClassroomInput'
+      responses:
+        '201':
+          description: Thao tác thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Dữ liệu gửi không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Phiên đăng nhập không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Quyền hoặc trạng thái tài khoản không phù hợp
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Bản ghi không có hoặc không thuộc quyền truy cập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Không thể thực hiện thao tác ở trạng thái hiện tại
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/classes/join:
+    post:
+      tags:
+        - Giáo viên và lớp học
+      summary: Tham gia lớp khi chấp nhận thông báo quyền dữ liệu
+      operationId: joinClassroom
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClassJoin'
+      responses:
+        '201':
+          description: Thao tác thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Dữ liệu gửi không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Phiên đăng nhập không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Quyền hoặc trạng thái tài khoản không phù hợp
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Bản ghi không có hoặc không thuộc quyền truy cập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Không thể thực hiện thao tác ở trạng thái hiện tại
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/classes/options:
+    get:
+      tags:
+        - Giáo viên và lớp học
+      summary: Tìm đề hoặc mục học ngân hàng để giao bài
+      operationId: listAssignmentChoices
+      parameters:
+        - name: kind
+          in: query
+          schema:
+            type: string
+        - name: q
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Thao tác thành công
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        '400':
+          description: Dữ liệu gửi không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Phiên đăng nhập không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Quyền hoặc trạng thái tài khoản không phù hợp
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Bản ghi không có hoặc không thuộc quyền truy cập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Không thể thực hiện thao tác ở trạng thái hiện tại
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/classes/projection:
+    get:
+      tags:
+        - Giáo viên và lớp học
+      operationId: readClassProjectionQuiz
+      summary: Lấy nội dung câu hỏi cho chế độ đấu nhóm ẩn danh
+      parameters:
+        - name: kind
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - KANA
+              - KANJI
+      responses:
+        '200':
+          description: Dữ liệu câu hỏi dùng cho máy chiếu, chỉ giáo viên truy cập
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required:
+                    - id
+                    - label
+                    - answer
+                    - level_code
+                  properties:
+                    id:
+                      type: integer
+                    label:
+                      type: string
+                    answer:
+                      type: string
+                    level_code:
+                      type: string
+                    meanings:
+                      type: array
+                      items:
+                        type: string
+        '400':
+          description: Loại chữ không hợp lệ
+        '401':
+          description: Chưa đăng nhập
+        '403':
+          description: Chưa có quyền giáo viên
+  /api/v1/classes/{classroomId}:
+    get:
+      tags:
+        - Giáo viên và lớp học
+      summary: Xem thông tin lớp và bài giao
+      operationId: readClassroom
+      parameters:
+        - name: classroomId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Thao tác thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Dữ liệu gửi không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Phiên đăng nhập không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Quyền hoặc trạng thái tài khoản không phù hợp
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Bản ghi không có hoặc không thuộc quyền truy cập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Không thể thực hiện thao tác ở trạng thái hiện tại
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    patch:
+      tags:
+        - Giáo viên và lớp học
+      summary: Sửa, đóng, khôi phục hoặc sinh lại mã lớp
+      operationId: changeClassroom
+      parameters:
+        - name: classroomId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClassroomChange'
+      responses:
+        '200':
+          description: Thao tác thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Dữ liệu gửi không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Phiên đăng nhập không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Quyền hoặc trạng thái tài khoản không phù hợp
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Bản ghi không có hoặc không thuộc quyền truy cập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Không thể thực hiện thao tác ở trạng thái hiện tại
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/classes/{classroomId}/membership:
+    delete:
+      tags:
+        - Giáo viên và lớp học
+      summary: Rời lớp
+      operationId: leaveClassroom
+      parameters:
+        - name: classroomId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Thao tác thành công
+        '400':
+          description: Dữ liệu gửi không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Phiên đăng nhập không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Quyền hoặc trạng thái tài khoản không phù hợp
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Bản ghi không có hoặc không thuộc quyền truy cập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Không thể thực hiện thao tác ở trạng thái hiện tại
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/classes/{classroomId}/members/{learnerId}:
+    patch:
+      tags:
+        - Giáo viên và lớp học
+      summary: Xóa hoặc bỏ chặn học viên của lớp mình
+      operationId: changeClassMember
+      parameters:
+        - name: classroomId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: learnerId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClassMemberChange'
+      responses:
+        '204':
+          description: Thao tác thành công
+        '400':
+          description: Dữ liệu gửi không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Phiên đăng nhập không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Quyền hoặc trạng thái tài khoản không phù hợp
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Bản ghi không có hoặc không thuộc quyền truy cập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Không thể thực hiện thao tác ở trạng thái hiện tại
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/classes/{classroomId}/assignments:
+    post:
+      tags:
+        - Giáo viên và lớp học
+      summary: Tạo bài giao bộ chữ, ngữ pháp hoặc đề thi
+      operationId: createClassAssignment
+      parameters:
+        - name: classroomId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignmentInput'
+      responses:
+        '201':
+          description: Thao tác thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClassAssignment'
+        '400':
+          description: Dữ liệu gửi không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Phiên đăng nhập không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Quyền hoặc trạng thái tài khoản không phù hợp
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Bản ghi không có hoặc không thuộc quyền truy cập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Không thể thực hiện thao tác ở trạng thái hiện tại
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/classes/{classroomId}/assignments/{assignmentId}:
+    patch:
+      tags:
+        - Giáo viên và lớp học
+      summary: Sửa hạn hoặc đóng bài giao
+      operationId: changeClassAssignment
+      parameters:
+        - name: classroomId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: assignmentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignmentChange'
+      responses:
+        '200':
+          description: Thao tác thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClassAssignment'
+        '400':
+          description: Dữ liệu gửi không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Phiên đăng nhập không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Quyền hoặc trạng thái tài khoản không phù hợp
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Bản ghi không có hoặc không thuộc quyền truy cập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Không thể thực hiện thao tác ở trạng thái hiện tại
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/classes/{classroomId}/assignments/{assignmentId}/submission:
+    post:
+      tags:
+        - Giáo viên và lớp học
+      summary: Bắt đầu và kiểm tra tiêu chí nộp bài
+      operationId: changeOwnClassSubmission
+      parameters:
+        - name: classroomId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: assignmentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClassSubmissionChange'
+      responses:
+        '200':
+          description: Thao tác thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClassAssignment'
+        '400':
+          description: Dữ liệu gửi không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Phiên đăng nhập không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Quyền hoặc trạng thái tài khoản không phù hợp
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Bản ghi không có hoặc không thuộc quyền truy cập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Không thể thực hiện thao tác ở trạng thái hiện tại
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/classes/{classroomId}/assignments/{assignmentId}/submissions:
+    get:
+      tags:
+        - Giáo viên và lớp học
+      summary: Xem bảng điểm từng học viên của lớp mình
+      operationId: readClassGradebook
+      parameters:
+        - name: classroomId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: assignmentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Thao tác thành công
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ClassSubmission'
+        '400':
+          description: Dữ liệu gửi không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Phiên đăng nhập không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Quyền hoặc trạng thái tài khoản không phù hợp
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Bản ghi không có hoặc không thuộc quyền truy cập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Không thể thực hiện thao tác ở trạng thái hiện tại
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/classes/{classroomId}/assignments/{assignmentId}/submissions/{learnerId}:
+    patch:
+      tags:
+        - Giáo viên và lớp học
+      summary: Ghi, thay hoặc xóa nhận xét học viên
+      operationId: commentClassSubmission
+      parameters:
+        - name: classroomId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: assignmentId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: learnerId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClassSubmissionComment'
+      responses:
+        '204':
+          description: Thao tác thành công
+        '400':
+          description: Dữ liệu gửi không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Phiên đăng nhập không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Quyền hoặc trạng thái tài khoản không phù hợp
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Bản ghi không có hoặc không thuộc quyền truy cập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Không thể thực hiện thao tác ở trạng thái hiện tại
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/classes/{classroomId}/assignments/{assignmentId}/submissions.csv:
+    get:
+      tags:
+        - Giáo viên và lớp học
+      summary: Xuất CSV bảng điểm của lớp mình
+      operationId: downloadClassGradebook
+      parameters:
+        - name: classroomId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: assignmentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Thao tác thành công
+          content:
+            text/csv:
+              schema:
+                type: string
+        '400':
+          description: Dữ liệu gửi không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Phiên đăng nhập không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Quyền hoặc trạng thái tài khoản không phù hợp
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Bản ghi không có hoặc không thuộc quyền truy cập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Không thể thực hiện thao tác ở trạng thái hiện tại
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+components:
+  schemas:
+    KanaScript:
+      type: string
+      enum:
+        - HIRAGANA
+        - KATAKANA
+    KanaGroup:
+      type: string
+      enum:
+        - BASIC
+        - VOICED
+        - COMBO
+    Kana:
+      type: object
+      required:
+        - glyph
+        - romaji
+        - script
+        - group
+        - row
+        - column
+        - strokeUrl
+      properties:
+        glyph:
+          type: string
+        romaji:
+          type: string
+        script:
+          $ref: '#/components/schemas/KanaScript'
+        group:
+          $ref: '#/components/schemas/KanaGroup'
+        row:
+          type: integer
+          minimum: 1
+        column:
+          type: integer
+          minimum: 1
+          maximum: 5
+        strokeUrl:
+          type:
+            - string
+            - 'null'
+          description: Đường dẫn SVG tương đối nếu tài nguyên có trong ứng dụng, hoặc null.
+        audioUrl:
+          type:
+            - string
+            - 'null'
+          description: Tệp âm thanh mẫu trên máy chủ nếu có.
+        itemId:
+          type:
+            - integer
+            - 'null'
+          description: Mã mục luyện khi máy chủ bật PostgreSQL.
+        masteryLevel:
+          type:
+            - integer
+            - 'null'
+          minimum: 0
+          maximum: 5
+          description: Mức thuộc của Learner đang đăng nhập. Âm ghép và khách trả null.
+      example:
+        glyph: あ
+        romaji: a
+        script: HIRAGANA
+        group: BASIC
+        row: 1
+        column: 1
+        strokeUrl: /kana-strokes/03042.svg
+    KanaList:
+      type: object
+      required:
+        - items
+        - total
+        - source
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Kana'
+        total:
+          type: integer
+          minimum: 0
+        source:
+          type: string
+          enum:
+            - SEED
+          description: Bản đọc cục bộ trích từ migration V002 của nhóm.
+    ApiError:
+      type: object
+      required:
+        - error_code
+        - message
+        - request_id
+      properties:
+        error_code:
+          type: string
+          pattern: ^[A-Z][A-Z0-9_]+$
+        message:
+          type: string
+        request_id:
+          type: string
+          format: uuid
+    AccountSession:
+      type: object
+      required:
+        - userId
+        - role
+        - teacher
+        - fullName
+        - email
+        - status
+        - emailVerified
+        - mustChangePassword
+        - currentLevel
+        - dailyGoal
+        - showFurigana
+        - showHanViet
+        - writingGrid
+        - showStrokeHint
+        - soundEnabled
+        - avatarUrl
+      properties:
+        userId:
+          type: integer
+          format: int64
+        role:
+          type: string
+          enum:
+            - LEARNER
+            - CONTENT_MANAGER
+            - ADMIN
+        teacher:
+          type: boolean
+        fullName:
+          type: string
+        email:
+          type: string
+          format: email
+        status:
+          type: string
+          enum:
+            - ACTIVE
+            - PENDING_DELETION
+        emailVerified:
+          type: boolean
+        mustChangePassword:
+          type: boolean
+        currentLevel:
+          type:
+            - string
+            - 'null'
+          enum:
+            - INTRO
+            - N5
+            - N4
+            - null
+        dailyGoal:
+          type: integer
+          minimum: 1
+          maximum: 20
+        showFurigana:
+          type: boolean
+        showHanViet:
+          type: boolean
+        writingGrid:
+          type: string
+          enum:
+            - CROSS
+            - PLAIN
+        showStrokeHint:
+          type: boolean
+        soundEnabled:
+          type: boolean
+        avatarUrl:
+          type:
+            - string
+            - 'null'
+    AccountRegistration:
+      type: object
+      required:
+        - fullName
+        - email
+        - password
+      properties:
+        fullName:
+          type: string
+          minLength: 1
+          maxLength: 100
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          minLength: 8
+          maxLength: 72
+          format: password
+    AccountCredentials:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          format: password
+    AccountGoogleCredential:
+      type: object
+      required:
+        - credential
+      properties:
+        credential:
+          type: string
+          minLength: 1
+          maxLength: 8192
+    AccountEmail:
+      type: object
+      required:
+        - email
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+    AccountPasswordReset:
+      type: object
+      required:
+        - email
+        - code
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        code:
+          type: string
+          pattern: ^[0-9]{6}$
+        password:
+          type: string
+          minLength: 8
+          maxLength: 72
+          format: password
+    AccountPasswordChange:
+      type: object
+      required:
+        - currentPassword
+        - password
+      properties:
+        currentPassword:
+          type: string
+          format: password
+        password:
+          type: string
+          minLength: 8
+          maxLength: 72
+          format: password
+    AccountSettings:
+      type: object
+      required:
+        - fullName
+        - currentLevel
+        - dailyGoal
+        - showFurigana
+        - showHanViet
+        - writingGrid
+        - showStrokeHint
+        - soundEnabled
+      properties:
+        fullName:
+          type: string
+          minLength: 1
+          maxLength: 100
+        currentLevel:
+          type: string
+          enum:
+            - INTRO
+            - N5
+            - N4
+        dailyGoal:
+          type: integer
+          minimum: 1
+          maximum: 20
+        showFurigana:
+          type: boolean
+        showHanViet:
+          type: boolean
+        writingGrid:
+          type: string
+          enum:
+            - CROSS
+            - PLAIN
+        showStrokeHint:
+          type: boolean
+        soundEnabled:
+          type: boolean
+    AccountAvatar:
+      type: object
+      required:
+        - content
+      properties:
+        content:
+          type: string
+          contentEncoding: base64
+          description: Dữ liệu JPG hoặc PNG, tối đa 2 MiB
+    AccountAdminCreation:
+      allOf:
+        - $ref: '#/components/schemas/AccountRegistration'
+        - type: object
+          required:
+            - role
+          properties:
+            role:
+              type: string
+              enum:
+                - ADMIN
+                - CONTENT_MANAGER
+    AccountAdminAction:
+      type: object
+      required:
+        - action
+        - reason
+      properties:
+        action:
+          type: string
+          enum:
+            - DEACTIVATE
+            - REACTIVATE
+            - UNLOCK
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 1000
+    AccountFeedback:
+      type: object
+      required:
+        - description
+      properties:
+        description:
+          type: string
+          minLength: 1
+          maxLength: 1000
+    AccountFeedbackDecision:
+      type: object
+      required:
+        - status
+        - note
+      properties:
+        status:
+          type: string
+          enum:
+            - RESOLVED
+            - DISMISSED
+        note:
+          type: string
+          minLength: 1
+          maxLength: 1000
+    PracticeItemType:
+      type: string
+      enum:
+        - KANA
+        - KANJI
+        - WORD
+        - GRAMMAR
+    QuizMode:
+      type: string
+      enum:
+        - KANA_ROMAJI
+        - KANA_LISTEN
+        - KANJI_MEANING
+        - WORD_READING
+        - WORD_MEANING
+        - MEANING_WORD
+        - WORD_LISTEN
+    WritingMode:
+      type: string
+      enum:
+        - TRACE
+        - RECALL
+        - CHALLENGE
+        - LISTEN_WRITE
+        - WORD_WRITE
+    CreateQuiz:
+      type: object
+      required:
+        - mode
+        - count
+      properties:
+        mode:
+          $ref: '#/components/schemas/QuizMode'
+        count:
+          type: integer
+          enum:
+            - 5
+            - 10
+            - 20
+        level:
+          type: string
+          enum:
+            - INTRO
+            - N5
+            - N4
+        itemId:
+          type: integer
+          minimum: 1
+    QuizChoice:
+      type: object
+      required:
+        - questionId
+        - option
+      properties:
+        questionId:
+          type: string
+          format: uuid
+        option:
+          type: integer
+          minimum: 1
+          maximum: 4
+    BeginWriting:
+      type: object
+      required:
+        - itemId
+        - mode
+      properties:
+        itemId:
+          type: integer
+          minimum: 1
+        mode:
+          $ref: '#/components/schemas/WritingMode'
+    StrokeInput:
+      type: object
+      required:
+        - requestId
+        - points
+      properties:
+        requestId:
+          type: string
+          format: uuid
+        points:
+          type: array
+          minItems: 2
+          maxItems: 512
+          items:
+            type: array
+            prefixItems:
+              - type: number
+                minimum: 0
+                maximum: 1
+              - type: number
+                minimum: 0
+                maximum: 1
+            minItems: 2
+            maxItems: 2
+    CurriculumTopic:
+      type: object
+      properties:
+        levelCode:
+          type: string
+          enum:
+            - N5
+            - N4
+        topicName:
+          type: string
+          maxLength: 100
+        sortOrder:
+          type: integer
+          minimum: 1
+          maximum: 32767
+      required:
+        - levelCode
+        - topicName
+        - sortOrder
+    CurriculumDictionaryItem:
+      type: object
+      properties:
+        itemType:
+          type: string
+          enum:
+            - KANJI
+            - WORD
+        itemText:
+          type: string
+          maxLength: 100
+        levelCode:
+          type: string
+          enum:
+            - N5
+            - N4
+        topicId:
+          type: integer
+          format: int64
+          minimum: 1
+        meanings:
+          type: array
+          items:
+            type: string
+            maxLength: 200
+        meaningEn:
+          type: string
+          maxLength: 300
+        verified:
+          type: boolean
+        strokeSvgKey:
+          type: string
+          maxLength: 300
+        strokeCount:
+          type: integer
+          minimum: 1
+          maximum: 30
+        radical:
+          type: string
+          maxLength: 10
+        onyomi:
+          type: string
+          maxLength: 100
+        kunyomi:
+          type: string
+          maxLength: 100
+        hanViet:
+          type: string
+          maxLength: 100
+        reading:
+          type: string
+          maxLength: 40
+        furigana:
+          type: string
+          maxLength: 200
+        partOfSpeech:
+          type: string
+          maxLength: 50
+        audioKey:
+          type: string
+          maxLength: 300
+        mnemonic:
+          type: string
+          maxLength: 300
+        examples:
+          type: array
+          items:
+            type: object
+            properties:
+              sentenceJa:
+                type: string
+                maxLength: 500
+              meaningVi:
+                type: string
+                maxLength: 500
+              source:
+                type: string
+                enum:
+                  - SELF
+                  - AI_ASSISTED
+                  - TATOEBA
+              sourceRef:
+                type: string
+                maxLength: 50
+            required:
+              - sentenceJa
+      required:
+        - itemType
+        - itemText
+        - levelCode
+        - topicId
+        - meanings
+    CurriculumImport:
+      type: object
+      properties:
+        format:
+          type: string
+          enum:
+            - CSV
+            - JSON
+        content:
+          type: string
+          maxLength: 1000000
+      required:
+        - format
+        - content
+    CurriculumResource:
+      type: object
+      properties:
+        levelCode:
+          type: string
+          enum:
+            - N5
+            - N4
+        title:
+          type: string
+          maxLength: 150
+        url:
+          type: string
+          format: uri
+          maxLength: 500
+        source:
+          type: string
+          maxLength: 300
+      required:
+        - levelCode
+        - title
+        - url
+        - source
+    CurriculumReport:
+      type: object
+      properties:
+        target:
+          type: string
+          enum:
+            - ITEM
+            - QUESTION
+            - EXAM
+        targetId:
+          type: integer
+          format: int64
+          minimum: 1
+        description:
+          type: string
+          maxLength: 1000
+      required:
+        - target
+        - targetId
+        - description
+    CurriculumReportResolution:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+            - RESOLVED
+            - DISMISSED
+        note:
+          type: string
+          maxLength: 1000
+      required:
+        - status
+        - note
+    CurriculumGrammarVersion:
+      type: object
+      properties:
+        itemId:
+          type: integer
+          format: int64
+          minimum: 1
+        pointCode:
+          type: string
+          maxLength: 20
+        itemText:
+          type: string
+          maxLength: 100
+        levelCode:
+          type: string
+          enum:
+            - N5
+            - N4
+        lessonNo:
+          type: integer
+          minimum: 1
+          maximum: 32767
+        structure:
+          type: string
+          maxLength: 300
+        explanation:
+          type: string
+          maxLength: 10000
+        source:
+          type: string
+          enum:
+            - SELF
+            - AI_ASSISTED
+            - REFERENCE
+        sourceNote:
+          type: string
+          maxLength: 300
+        examples:
+          type: array
+          items:
+            type: object
+            properties:
+              sentenceJa:
+                type: string
+                maxLength: 500
+              meaningVi:
+                type: string
+                maxLength: 500
+              source:
+                type: string
+                enum:
+                  - SELF
+                  - AI_ASSISTED
+                  - TATOEBA
+              sourceRef:
+                type: string
+                maxLength: 50
+            required:
+              - sentenceJa
+      required:
+        - structure
+        - explanation
+        - source
+        - examples
+    CurriculumGrammarSubmission:
+      type: object
+      properties:
+        clientAttemptId:
+          type: string
+          format: uuid
+        answers:
+          type: object
+          additionalProperties:
+            type: integer
+            minimum: 1
+            maximum: 4
+      required:
+        - clientAttemptId
+        - answers
+    CurriculumQuestionGroup:
+      type: object
+      properties:
+        levelCode:
+          type: string
+          enum:
+            - N5
+            - N4
+        sectionCode:
+          type: string
+          enum:
+            - VOCABULARY
+            - GRAMMAR_READING
+            - LISTENING
+        passage:
+          type: string
+          maxLength: 10000
+        audioKey:
+          type: string
+          maxLength: 300
+        imageKey:
+          type: string
+          maxLength: 300
+        source:
+          type: string
+          enum:
+            - SELF
+            - AI_ASSISTED
+            - REFERENCE
+        sourceNote:
+          type: string
+          maxLength: 300
+      required:
+        - levelCode
+        - sectionCode
+        - source
+    CurriculumQuestion:
+      type: object
+      properties:
+        grammarVersionId:
+          type: integer
+          format: int64
+          minimum: 1
+        questionGroupId:
+          type: integer
+          format: int64
+          minimum: 1
+        levelCode:
+          type: string
+          enum:
+            - N5
+            - N4
+        sectionCode:
+          type: string
+          enum:
+            - VOCABULARY
+            - GRAMMAR_READING
+            - LISTENING
+        sortOrder:
+          type: integer
+          minimum: 1
+          maximum: 32767
+        questionType:
+          type: string
+          enum:
+            - SINGLE_CHOICE
+            - STAR_ORDER
+        prompt:
+          type: string
+          maxLength: 10000
+        audioKey:
+          type: string
+          maxLength: 300
+        imageKey:
+          type: string
+          maxLength: 300
+        explanation:
+          type: string
+          maxLength: 10000
+        source:
+          type: string
+          enum:
+            - SELF
+            - AI_ASSISTED
+            - REFERENCE
+        sourceNote:
+          type: string
+          maxLength: 300
+        options:
+          type: array
+          minItems: 4
+          maxItems: 4
+          items:
+            type: string
+            maxLength: 500
+        correctOption:
+          type: integer
+          minimum: 1
+          maximum: 4
+      required:
+        - questionType
+        - prompt
+        - options
+        - correctOption
+    CurriculumExam:
+      type: object
+      properties:
+        levelCode:
+          type: string
+          enum:
+            - N5
+            - N4
+        examType:
+          type: string
+          enum:
+            - SHORT
+            - FULL
+        title:
+          type: string
+          maxLength: 200
+        vocabularyMinutes:
+          type: integer
+          minimum: 1
+          maximum: 32767
+        grammarReadingMinutes:
+          type: integer
+          minimum: 1
+          maximum: 32767
+        listeningMinutes:
+          type: integer
+          minimum: 1
+          maximum: 32767
+        questionIds:
+          type: array
+          items:
+            type: integer
+            format: int64
+            minimum: 1
+      required:
+        - levelCode
+        - examType
+        - title
+        - vocabularyMinutes
+        - grammarReadingMinutes
+        - listeningMinutes
+        - questionIds
+    CurriculumContentAction:
+      type: object
+      properties:
+        action:
+          type: string
+          enum:
+            - PUBLISH
+            - ARCHIVE
+            - MARK_REVIEWED
+            - TAKE_DOWN
+            - RESTORE
+        reason:
+          type: string
+          maxLength: 1000
+      required:
+        - action
+    CurriculumAttemptStart:
+      type: object
+      properties:
+        mode:
+          type: string
+          enum:
+            - PRACTICE
+            - MOCK
+        assignmentId:
+          type: integer
+          format: int64
+          minimum: 1
+      required:
+        - mode
+    CurriculumAttemptAnswer:
+      type: object
+      properties:
+        questionId:
+          type: integer
+          format: int64
+          minimum: 1
+        option:
+          type: integer
+          minimum: 1
+          maximum: 4
+      required:
+        - questionId
+        - option
+    CurriculumAttemptAdvance:
+      type: object
+      properties:
+        action:
+          type: string
+          enum:
+            - SUBMIT
+            - ABANDON
+        part:
+          type: integer
+          minimum: 1
+          maximum: 3
+      required:
+        - action
+    CurriculumAttemptResult:
+      type: object
+      properties:
+        exam_attempt_id:
+          type: integer
+          format: int64
+          minimum: 1
+        exam_id:
+          type: integer
+          format: int64
+          minimum: 1
+        mode:
+          type: string
+          enum:
+            - PRACTICE
+            - MOCK
+        status:
+          type: string
+          enum:
+            - IN_PROGRESS
+            - SUBMITTED
+            - ABANDONED
+        part:
+          type: integer
+          minimum: 1
+          maximum: 3
+        deadline:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        questions:
+          type: array
+          items:
+            type: object
+            properties:
+              question_id:
+                type: integer
+                format: int64
+                minimum: 1
+              prompt:
+                type: string
+                maxLength: 10000
+              section_code:
+                type: string
+                enum:
+                  - VOCABULARY
+                  - GRAMMAR_READING
+                  - LISTENING
+              options:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    option_no:
+                      type: integer
+                      minimum: 1
+                      maximum: 4
+                    content:
+                      type: string
+                      maxLength: 500
+                  required:
+                    - option_no
+                    - content
+            required:
+              - question_id
+              - prompt
+              - section_code
+              - options
+      required:
+        - exam_attempt_id
+        - exam_id
+        - mode
+        - status
+        - questions
+    TeacherApplicationInput:
+      type: object
+      required:
+        - experience
+        - specialty
+        - region
+        - contactChannel
+      properties:
+        experience:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        certificate:
+          type:
+            - string
+            - 'null'
+          maxLength: 200
+        specialty:
+          type: string
+          minLength: 1
+          maxLength: 200
+        region:
+          type: string
+          minLength: 1
+          maxLength: 100
+        contactChannel:
+          type: string
+          minLength: 1
+          maxLength: 300
+        experiencePublic:
+          type: boolean
+        certificatePublic:
+          type: boolean
+        contactPublic:
+          type: boolean
+    TeacherDecision:
+      type: object
+      required:
+        - action
+      properties:
+        action:
+          type: string
+          enum:
+            - WITHDRAW
+            - APPROVE
+            - REJECT
+            - SUSPEND
+            - RESTORE
+        reason:
+          type: string
+          maxLength: 1000
+    ClassroomInput:
+      type: object
+      required:
+        - className
+      properties:
+        className:
+          type: string
+          maxLength: 100
+        description:
+          type: string
+          maxLength: 500
+    ClassroomChange:
+      type: object
+      required:
+        - action
+      properties:
+        action:
+          type: string
+          enum:
+            - EDIT
+            - ARCHIVE
+            - RESTORE
+            - ROTATE_CODE
+        className:
+          type: string
+          maxLength: 100
+        description:
+          type: string
+          maxLength: 500
+    ClassJoin:
+      type: object
+      required:
+        - joinCode
+        - consent
+      properties:
+        joinCode:
+          type: string
+          pattern: ^[A-Z0-9]{6}$
+        consent:
+          const: true
+    ClassMemberChange:
+      type: object
+      required:
+        - action
+      properties:
+        action:
+          type: string
+          enum:
+            - REMOVE
+            - UNBLOCK
+    AssignmentInput:
+      type: object
+      required:
+        - assignmentType
+        - title
+        - dueAt
+      properties:
+        assignmentType:
+          type: string
+          enum:
+            - KANA_SET
+            - KANJI_SET
+            - GRAMMAR_SET
+            - EXAM
+            - GENERATED_EXAM
+        title:
+          type: string
+          maxLength: 200
+        dueAt:
+          type: string
+          format: date-time
+        itemIds:
+          type: array
+          items:
+            type: integer
+            format: int64
+          uniqueItems: true
+          maxItems: 100
+        examId:
+          type: integer
+          format: int64
+        generated:
+          $ref: '#/components/schemas/GeneratedExamInput'
+    GeneratedExamInput:
+      type: object
+      required:
+        - levelCode
+        - vocabularyCount
+        - grammarReadingCount
+        - listeningCount
+        - vocabularyMinutes
+        - grammarReadingMinutes
+        - listeningMinutes
+      properties:
+        levelCode:
+          type: string
+          enum:
+            - N5
+            - N4
+        vocabularyCount:
+          type: integer
+          minimum: 5
+          maximum: 100
+        grammarReadingCount:
+          type: integer
+          minimum: 5
+          maximum: 100
+        listeningCount:
+          type: integer
+          minimum: 5
+          maximum: 100
+        vocabularyMinutes:
+          type: integer
+          minimum: 1
+          maximum: 180
+        grammarReadingMinutes:
+          type: integer
+          minimum: 1
+          maximum: 180
+        listeningMinutes:
+          type: integer
+          minimum: 1
+          maximum: 180
+    AssignmentChange:
+      type: object
+      required:
+        - action
+      properties:
+        action:
+          type: string
+          enum:
+            - DUE_DATE
+            - CLOSE
+        dueAt:
+          type: string
+          format: date-time
+    ClassSubmissionChange:
+      type: object
+      required:
+        - action
+      properties:
+        action:
+          type: string
+          enum:
+            - START
+            - SUBMIT
+    ClassSubmissionComment:
+      type: object
+      properties:
+        comment:
+          type:
+            - string
+            - 'null'
+          maxLength: 1000
+    TeacherProfile:
+      type: object
+      properties:
+        teacher_id:
+          type: integer
+        full_name:
+          type: string
+        specialty:
+          type: string
+        region:
+          type: string
+        experience:
+          type:
+            - string
+            - 'null'
+        certificate:
+          type:
+            - string
+            - 'null'
+        contact_channel:
+          type:
+            - string
+            - 'null'
+    ClassAssignment:
+      type: object
+      properties:
+        assignment_id:
+          type: integer
+        classroom_id:
+          type: integer
+        assignment_type:
+          type: string
+        title:
+          type: string
+        due_at:
+          type: string
+          format: date-time
+        assigned_at:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum:
+            - OPEN
+            - CLOSED
+        exam_id:
+          type:
+            - integer
+            - 'null'
+        submission_status:
+          type:
+            - string
+            - 'null'
+        is_late:
+          type:
+            - boolean
+            - 'null'
+        teacher_comment:
+          type:
+            - string
+            - 'null'
+    ClassSubmission:
+      type: object
+      properties:
+        learner_id:
+          type: integer
+        full_name:
+          type: string
+        member_status:
+          type: string
+        status:
+          type: string
+          enum:
+            - NOT_STARTED
+            - IN_PROGRESS
+            - SUBMITTED
+            - MISSED
+        is_late:
+          type:
+            - boolean
+            - 'null'
+        total_score:
+          type:
+            - integer
+            - 'null'
+        current_streak:
+          type: integer
+        level_percent:
+          type: integer
+        teacher_comment:
+          type:
+            - string
+            - 'null'
+  securitySchemes:
+    accountSession:
+      type: apiKey
+      in: cookie
+      name: komorebi_access
+    accessCookie:
+      type: apiKey
+      in: cookie
+      name: komorebi_access
+    komorebiSession:
+      type: apiKey
+      in: cookie
+      name: komorebi_access
