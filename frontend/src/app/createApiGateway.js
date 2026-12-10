@@ -3,6 +3,8 @@ import { createGrammarApi } from "../features/grammar/api/grammarApi.js";
 import { createContentApi } from "../features/content-management/api/contentApi.js";
 import { createExamApi } from "../features/exams/api/examApi.js";
 import { createModerationApi } from "../features/moderation/api/moderationApi.js";
+import { createDictionaryApi } from "../features/dictionary/api/dictionaryApi.js";
+import { createReportsApi } from "../features/reports/api/reportsApi.js";
 
 function needsConfirmation(operation, detail) {
   return new ApiRequestError(
@@ -32,6 +34,8 @@ export function createApiGateway({
   const content = createContentApi(request);
   const exams = createExamApi(request);
   const moderation = createModerationApi(request);
+  const dictionary = createDictionaryApi(request);
+  const reportsApi = createReportsApi(request);
   const listeners = new Set();
   let revision = 0;
   const emit = () => {
@@ -240,6 +244,79 @@ export function createApiGateway({
       return moderation.reviewContent(contentType, contentId, {
         review_note: reviewNote,
       });
+    }),
+    // BF-03: UI keeps lower-case kinds and camelCase; the API uses enums and snake_case.
+    sendReport: mutate(({ targetType, targetId, description }) => {
+      if (targetType === "feedback")
+        throw needsConfirmation(
+          "Gửi góp ý chung",
+          "góp ý FR-112 thuộc API BF-01, không đi qua /content-reports.",
+        );
+      return reportsApi.create({
+        target_type: targetType.toUpperCase(),
+        target_id: targetId,
+        description,
+      });
+    }),
+    reports: async () =>
+      (await reportsApi.list({ status: "OPEN" })).items.map((r) => ({
+        id: r.report_id,
+        userId: r.reporter?.user_id,
+        reporterName: r.reporter?.full_name,
+        targetType: r.target_type.toLowerCase(),
+        targetId: r.target_id,
+        targetText: r.target_text,
+        description: r.description,
+        status: r.status,
+        createdAt: r.created_at,
+        note: r.handler_note,
+      })),
+    resolveReport: mutate(({ reportId, status, note }) =>
+      reportsApi.resolve(reportId, { status, handler_note: note }),
+    ),
+    importData: mutate(async ({ text, format, kind }) => {
+      const report = await dictionary.importItems({
+        item_type: kind.toUpperCase(),
+        format: format.toUpperCase(),
+        content: text,
+      });
+      return {
+        ...report,
+        errors: report.errors.map((e) => ({ ...e, id: `row-${e.row}` })),
+      };
+    }),
+    saveDictionary: mutate(({ itemId, values, confirm = false }) => {
+      if (values.mnemonic?.trim())
+        throw needsConfirmation(
+          "Lưu mẹo nhớ",
+          "FR-209 (Could) chưa có cột trong CSDL và chưa có trong API BF-03.",
+        );
+      return dictionary.updateItem(itemId, {
+        // shortcut: UI edits only the main meaning; extra meanings need a list editor first.
+        meanings: [values.meaning],
+        han_viet: values.sino || null,
+        topic_id: values.topicId,
+        examples: values.example?.text?.trim()
+          ? [
+              {
+                sentence_ja: values.example.text,
+                meaning_vi: values.example.meaning,
+              },
+            ]
+          : [],
+        confirm_meaning: confirm,
+      });
+    }),
+    saveTopic: mutate(({ topicId, name, level, order, itemIds = [] }) => {
+      const body = {
+        level_code: level,
+        topic_name: name,
+        sort_order: Number(order),
+        item_ids: itemIds,
+      };
+      return topicId
+        ? dictionary.updateTopic(topicId, body)
+        : dictionary.createTopic(body);
     }),
   };
 
