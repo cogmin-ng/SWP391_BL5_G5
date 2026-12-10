@@ -45,9 +45,12 @@ frontend/                         React + Vite, chạy mock hoặc API (VITE_DAT
 ## Quyết định
 
 - 09/12/2026: PostgreSQL 16, stack React + Java Spring Boot, cloud đề xuất Azure for Students.
-- 10/12/2026: Bỏ nhánh `Hoang` (bộ code full-stack riêng, không chung lịch sử với `main`). Nền chung là `main`: frontend hiện có + gói CSDL `specs/001-database`.
-- 10/12/2026: Giữ frontend prototype trên `main` (148 file nguồn, test đủ 5 luồng); chỉ sửa lớp `features/*/api` cho khớp OpenAPI.
-- 10/12/2026: Chưa deploy CSDL; làm đúng quy trình trước.
+
+## Đề xuất (chờ nhóm chốt)
+
+- 10/12/2026: Nền chung là `main`: frontend hiện có + gói CSDL `specs/001-database`.
+- 10/12/2026: Giữ frontend prototype trên `main` (test đủ 5 luồng); chỉ sửa lớp `features/*/api` cho khớp OpenAPI.
+- 10/12/2026: Chưa deploy CSDL; hoàn thiện spec, OpenAPI và khung backend trước.
 
 ## Câu hỏi mở
 
