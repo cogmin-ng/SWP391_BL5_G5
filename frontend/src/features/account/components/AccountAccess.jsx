@@ -62,13 +62,13 @@ export function AccountAccess({ mode }) {
               <Checkbox checked={acceptedTerms} required onChange={(event) => setAcceptedTerms(event.target.checked)}
                 label={<span>Tôi đồng ý với <Link to="/terms" target="_blank" rel="noopener noreferrer">Điều khoản sử dụng</Link> và{" "}
                   <Link to="/privacy" target="_blank" rel="noopener noreferrer">Chính sách bảo mật</Link>.</span>} />
-            ) : (
+            ) : gateway.rememberSession ? (
               <div className={styles.sessionOption}>
                 <Checkbox checked={remember} onChange={(event) => setRemember(event.target.checked)}
                   label="Giữ trạng thái đăng nhập" />
                 {remember && <small>Ghi nhớ tài khoản mẫu có sẵn trên thiết bị này trong 7 ngày.</small>}
               </div>
-            )}
+            ) : null}
             onSubmit={async (values) => {
               if (register) {
                 if (!acceptedTerms) throw new Error("Bạn cần đồng ý với điều khoản và chính sách bảo mật.");
@@ -79,15 +79,17 @@ export function AccountAccess({ mode }) {
               }
             }}
           />
-          <div className={styles.divider}>Hoặc</div>
-          <Button variant="secondary" disabled={register && !acceptedTerms} onClick={() => setGoogle(true)}>
-            Tiếp tục với Google
-          </Button>
-          <p className={styles.mock}>Google được mô phỏng trong bản prototype.</p>
-          <p className={styles.switch}>
+          {gateway.googleLogin && <>
+            <div className={styles.divider}>Hoặc</div>
+            <Button variant="secondary" disabled={register && !acceptedTerms} onClick={() => setGoogle(true)}>
+              Tiếp tục với Google
+            </Button>
+            <p className={styles.mock}>Google được mô phỏng trong bản prototype.</p>
+          </>}
+          {gateway.register && <p className={styles.switch}>
             {register ? "Bạn đã có tài khoản?" : "Bạn chưa có tài khoản?"}{" "}
             <Link to={switchTo}>{register ? "Đăng nhập" : "Đăng ký"}</Link>
-          </p>
+          </p>}
         </div>
       </section>
 

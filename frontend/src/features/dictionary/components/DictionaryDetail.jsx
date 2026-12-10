@@ -56,7 +56,9 @@ export function DictionaryDetail({ entry, user }) {
           <AudioPlayer src={entry.audio} />
           <div className={ui.row}>
             {entry.group !== "combined" && <ButtonLink
-              to={`/writing/${entry.id}?returnTo=/${entry.kind === "word" ? "words" : "characters"}/${entry.id}`}
+              to={`/writing/${entry.id}?${new URLSearchParams({
+                kind: entry.kind, returnTo: `/${entry.kind === "word" ? "words" : "characters"}/${entry.id}`,
+              })}`}
             >
               {learner ? "Luyện viết" : "Thử viết"}
             </ButtonLink>}
@@ -94,7 +96,7 @@ export function DictionaryDetail({ entry, user }) {
                   role="img" aria-label={`Thứ tự ${entry.strokePaths.length} nét của chữ ${entry.text}`}>
                   {entry.strokePaths.map((path, index) => (
                     <path key={index} d={path} pathLength="1"
-                      className={styles.animatedStroke} style={{ animationDelay: `${index * 650}ms` }} />
+                      className={styles.animatedStroke} style={{ "--stroke-index": index }} />
                   ))}
                 </svg>
               )}

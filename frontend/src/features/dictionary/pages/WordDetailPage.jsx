@@ -10,7 +10,7 @@ import { DictionaryDetail } from "../components/DictionaryDetail.jsx";
 export function WordDetailPage() {
   const { id } = useParams();
   const { user } = useGateway();
-  const resource = useResource("getItem", id);
+  const resource = useResource("getItem", id, "word");
   return (
     <>
       <PageHeader

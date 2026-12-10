@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { useResource } from "../../../shared/hooks/useResource.js";
 import { useGateway } from "../../../shared/hooks/GatewayContext.js";
@@ -41,12 +41,12 @@ function GrammarLesson({ point }) {
   const [answers, setAnswers] = useState({});
   const [report, setReport] = useState(false);
   const [result, setResult] = useState(null);
-  const [operationId, setOperationId] = useState(() => crypto.randomUUID());
+  const operation = useRef(null);
   const action = useAction();
   const v = point.current;
   const returnTo = params.get("assignment")
     ? `/assignments/${params.get("assignment")}`
-    : "/grammar";
+    : params.get("returnTo") === "/review" ? "/review" : "/grammar";
   return (
     <>
       <PageHeader
@@ -66,12 +66,12 @@ function GrammarLesson({ point }) {
           <p>{v.explanation}</p>
           <h3>Đọc trong một câu</h3>
           {v.examples.map((e, i) => (
-            <div key={i}>
+            <div key={e.id ?? i}>
               <p>
                 <JapaneseText
                   text={e.text}
                   reading={e.reading}
-                  showFurigana={user.settings.furigana}
+                  showFurigana={user.settings?.furigana !== false}
                 />
               </p>
               <p>{e.meaning}</p>
@@ -84,13 +84,22 @@ function GrammarLesson({ point }) {
             onSubmit={(e) => {
               e.preventDefault();
               action.run(
-                () =>
-                  gateway.submitGrammar({
+                () => {
+                  if (v.exercises.some((q) => answers[q.id] === undefined)) {
+                    throw new Error("Hãy trả lời mọi bài tập.");
+                  }
+                  const values = v.exercises.map((q) => answers[q.id]);
+                  const key = JSON.stringify(values);
+                  if (operation.current?.key !== key) operation.current = { key, id: crypto.randomUUID() };
+                  return gateway.submitGrammar({
                     pointId: point.id,
                     versionId: v.id,
-                    answers: v.exercises.map((q) => answers[q.id]),
-                    operationId,
-                  }),
+                    exerciseIds: v.exercises.map((q) => q.id),
+                    answers: values,
+                    operationId: operation.current.id,
+                    previousMastery: point.mastery,
+                  });
+                },
                 setResult,
               );
             }}
@@ -114,9 +123,9 @@ function GrammarLesson({ point }) {
                   onChange={(value) =>
                     setAnswers({ ...answers, [q.id]: Number(value) })
                   }
-                  disabled={Boolean(result)}
+                  disabled={Boolean(result) || action.busy}
                 />
-                {result && <InlineNotice>{q.explanation}</InlineNotice>}
+                {result && <InlineNotice>{result.explanations?.[q.id] ?? q.explanation}</InlineNotice>}
               </div>
             ))}
             <InlineNotice error>{action.error}</InlineNotice>
@@ -133,13 +142,13 @@ function GrammarLesson({ point }) {
       </div>
       {result && (
         <>
-          <LearningResultPanel result={result} />
+          <LearningResultPanel result={result} sample={false} />
           <Button
             variant="secondary"
             onClick={() => {
               setResult(null);
               setAnswers({});
-              setOperationId(crypto.randomUUID());
+              operation.current = null;
             }}
           >
             Làm lại một lượt

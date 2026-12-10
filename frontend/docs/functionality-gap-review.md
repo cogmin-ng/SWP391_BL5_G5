@@ -34,6 +34,6 @@ Phạm vi nguồn: 73 FR,81 UC,67 UI unit,57 nhóm component. Test suite là m�
 | OPEN-26 | Khôi phục ngữ pháp sau khi bài giao đã hoàn thành | Không tự mở lại bài đã hoàn thành khi restore. |
 | OPEN-27 | Nhân bản đề chứa câu/nhóm bị gỡ | Chặn clone đề có câu/nhóm gỡ; không tự thay câu. |
 
-Ưu tiên còn lại gồm audio cho các luồng ngoài bảng Kana và luyện viết Kana, hiệu chỉnh chấm nét với người dùng, các quyết định OPEN và nghiệm thu từng UC/FR. HttpGateway của S07/S09/S12/S24 đã được kiểm thử với phản hồi mẫu. Tích hợp xác thực, đối chiếu DTO của server và lưu tiến độ trên backend vẫn cần kiểm thử với backend.
+Ưu tiên còn lại gồm audio từ vựng và bài phát âm cho demo, hiệu chỉnh chấm nét với người dùng, các quyết định OPEN và nghiệm thu từng UC/FR. Hợp đồng HTTP v0.3 được mô phỏng trong fixture kiểm thử BF-02. Bản chạy ứng dụng dùng mock gateway. Cần phê duyệt DTO và chính sách xác thực trước khi triển khai adapter vào các thư mục API/auth dành sẵn.
 
 Danh sách đối chiếu từng mã nguồn: [73 FR và81 UC](requirement-traceability.md). Mapping này là inventory/cross-reference; trạng thái partial không là chứng nhận hoàn tất từng nhánh.

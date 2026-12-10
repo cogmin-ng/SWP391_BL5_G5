@@ -21,7 +21,8 @@ import strokeGuides from "../model/kanjivg-paths.json";
 import styles from "../components/WritingWorkspace.module.css";
 export function WritingPage() {
   const { id } = useParams();
-  const resource = useResource("getItem", id);
+  const [params] = useSearchParams();
+  const resource = useResource("getItem", id, params.get("kind"));
   return resource.data ? (
     <WritingSession key={id} item={resource.data} />
   ) : (
@@ -39,10 +40,11 @@ function WritingSession({ item }) {
   const { gateway, user } = useGateway();
   const [params] = useSearchParams();
   const assignmentId = params.get("assignment");
+  const requestedReturn = params.get("returnTo");
   const returnTo = assignmentId
     ? `/assignments/${assignmentId}`
-    : params.get("returnTo")?.startsWith("/")
-      ? params.get("returnTo")
+    : requestedReturn?.startsWith("/") && !/^\/[/\\]/.test(requestedReturn)
+      ? requestedReturn
       : `/${item.kind === "word" ? "words" : "characters"}/${item.id}`;
   const [mode, setMode] = useState("trace");
   const [paths, setPaths] = useState([]);
@@ -60,7 +62,7 @@ function WritingSession({ item }) {
   const glyphs = [...item.text];
   const word = item.kind === "word";
   const glyph = glyphs[charIndex];
-  const guide = word ? strokeGuides[glyph] : item.strokePaths;
+  const guide = word ? item.characterStrokePaths?.[charIndex] ?? strokeGuides[glyph] : item.strokePaths;
   const progressTo = item.kind === "kana"
     ? `/progress?${new URLSearchParams({ level: "FOUNDATION", item: item.id })}`
     : "/progress";
@@ -83,7 +85,7 @@ function WritingSession({ item }) {
   }
   function handleStroke(points, correct) {
     if (stroke >= required || action.busy || result || trial) return;
-    setAttemptStrokes((strokes) => [...strokes, { character_index: charIndex, points }]);
+    setAttemptStrokes((strokes) => [...strokes, { characterIndex: charIndex, points }]);
     setLastStroke(correct);
     if (!correct) {
       setErrors((e) => e + 1);

@@ -40,10 +40,22 @@ docs/                    coverage, review, gaps, handoff và evidence
 
 Bàn giao: [tiến độ](docs/implementation-plan.md), [67UI](docs/screen-coverage.md), [57component](docs/component-map.md), [luồng](docs/screen-flow-review.md), [OPEN/gaps](docs/functionality-gap-review.md), [review kiến trúc](docs/source-structure-review.md), [API reserved](docs/reserved-folders.md), [5BF](docs/feature-handoff.md), [UI review](docs/ui-review.md), [kết quả kiểm tra](docs/verification-results.md), [báo cáo15mục](docs/delivery-report.md).
 
-## BF-02 Bảng Kana, chi tiết chữ, luyện viết và tiến độ
+## BF-02 Demo và kiểm thử hợp đồng API nháp
 
 Mở `/kana` với kịch bản Learner, chọn một chữ, mở Luyện viết và chọn Nhớ viết. Sau khi hoàn thành lượt, chọn **Xem tiến độ** để thấy chữ vừa luyện, mức thuộc và hạn ôn. Guest thử viết trong phiên mà không tạo lượt lưu. Dữ liệu phát âm Kana có sẵn trong bản mock và được ghi công tại `/credits`. Bộ chấm nét so vị trí, thứ tự, hướng và hình dạng với [dữ liệu KanjiVG](src/features/writing/model/kanjivg-NOTICE.md).
 
-Chạy `npm.cmd test -- tests/bf02KanaFlow.test.jsx` để kiểm thử cùng luồng với cả mock và phản hồi HTTP mẫu.
+Demo dùng dữ liệu mock khi chạy `npm.cmd run dev -- --port 5179`. Trong **Công cụ mẫu**, chọn kịch bản **Learner** để mở dashboard, hàng ôn, quiz, ngữ pháp, phát âm và trò chơi Kana. Quiz nghe Kana dùng các tệp âm thanh có sẵn. Dữ liệu từ vựng và ví dụ bài phát âm vẫn theo bộ dữ liệu mẫu hiện tại.
 
-[HttpGateway](src/app/httpGateway.js) hỗ trợ bốn màn này qua `/kana`, `/characters/{id}`, `/writing-attempts`, `/me/mastery`, `/me/progress` và `/me/xp`. Khi có backend, truyền `createHttpGateway({ user, accessToken, baseUrl })` vào prop `gateway` của `App` rồi mở `/kana`. `user` dùng dạng phiên frontend hiện tại, ví dụ `role: "Learner"`. Bản chạy mặc định vẫn dùng MockGateway. [Bài kiểm thử HTTP](tests/bf02KanaFlow.test.jsx) ghi lại response mẫu cho những schema chưa chi tiết trong API v0.3. Backend cần xác minh nét và trả kết quả lưu chính thức. Xem [danh sách quyết định](docs/functionality-gap-review.md) cho thời lượng Thử thách và các phần ngoài bốn màn này.
+Chạy `npm.cmd test -- tests/bf02KanaFlow.test.jsx tests/bf02HttpFlow.test.jsx` để kiểm thử BF-02 bằng mock và phản hồi HTTP mẫu.
+
+| Màn | Endpoint tham chiếu trong bản nháp v0.3 |
+| --- | --- |
+| S06 Dashboard | `GET /me/dashboard` |
+| S07, S09, S12 Bảng chữ và luyện viết | `GET /kana`, `GET /characters/{id}`, `POST /writing-attempts`, `GET /me/mastery` |
+| S13 Hàng ôn | `GET /review-queue?date=` |
+| S14–S16 Quiz, S55 Trò chơi Kana | Tạo và đọc `/quiz-sessions`, nộp `/answers` và `/submit` |
+| S17, S18 Ngữ pháp | `GET /grammar-points`, `GET /grammar-points/{id}/versions/{versionId}`, `POST /grammar-attempts`, `GET /me/mastery` |
+| S24 Tiến độ | `GET /me/mastery`, `GET /me/progress`, `GET /me/xp` |
+| S52 Phát âm | `GET /pronunciation-guides` và phiên quiz nghe khi hướng dẫn có `has_listening_quiz` |
+
+[Fixture hợp đồng nháp](tests/fixtures/bf02DraftGateway.js) chỉ nhận phản hồi HTTP do bài test truyền vào. Ví dụ `answers[]` cho ngữ pháp mô tả cách test một lượt làm toàn bộ bài tập. Schema quiz, dashboard, tiến độ và chính sách phiên đăng nhập cần được nhóm xác nhận trước khi tích hợp. [AppProviders](src/app/providers.jsx) tiếp tục là nơi inject gateway. Các thư mục [API/auth dành sẵn](docs/reserved-folders.md) sẽ được dùng khi hợp đồng được duyệt. Thời lượng Thử thách vẫn theo [OPEN-05](docs/functionality-gap-review.md).

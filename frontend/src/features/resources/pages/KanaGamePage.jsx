@@ -8,17 +8,19 @@ import {
   Button,
   ButtonLink,
   InlineNotice,
+  AsyncPanel,
   ProgressIndicator,
   ui,
 } from "../../../shared/components/ui/Ui.jsx";
 import { ChoiceGroup } from "../../../shared/components/forms/FormField.jsx";
 export function KanaGamePage() {
   const { gateway } = useGateway();
-  const [started, setStarted] = useState(false);
+  const [sessionId, setSessionId] = useState(null);
   const [answer, setAnswer] = useState(null);
+  const [operationId, setOperationId] = useState(() => crypto.randomUUID());
   const action = useAction();
-  const r = useResource("getQuiz");
-  const quiz = started ? r.data : null;
+  const r = useResource(sessionId ? "getQuiz" : null, sessionId);
+  const quiz = sessionId && r.data?.id === sessionId ? r.data : null;
   const q = quiz?.questions[quiz.index];
   const done = quiz?.status === "SUBMITTED";
   const answered = quiz?.answers[quiz.index] !== undefined;
@@ -29,7 +31,7 @@ export function KanaGamePage() {
         description="Nhận diện 5 chữ. Kết quả được tính như Quiz, cùng giới hạn XP."
       />
       <Card>
-        {!started ? (
+        {!sessionId ? (
           <>
             <p>Nhìn một chữ, chọn một âm. Không cần vội.</p>
             <Button
@@ -41,8 +43,10 @@ export function KanaGamePage() {
                       kind: "kana",
                       count: 5,
                       level: "Nhập môn",
+                      purpose: "kana-game",
+                      operationId,
                     }),
-                  () => setStarted(true),
+                  ({ id }) => setSessionId(id),
                 )
               }
             >
@@ -52,8 +56,8 @@ export function KanaGamePage() {
         ) : done ? (
           <>
             <h2>{quiz.results.filter((r) => r.passed).length} / 5 câu đúng</h2>
-            <p>+{quiz.results.reduce((n, r) => n + r.xp, 0)} XP mẫu</p>
-            <Button onClick={() => setStarted(false)}>Chơi lượt khác</Button>
+            <p>+{quiz.results.reduce((n, r) => n + r.xp, 0)} XP</p>
+            <Button onClick={() => { setSessionId(null); setOperationId(crypto.randomUUID()); }}>Chơi lượt khác</Button>
             <ButtonLink variant="secondary" to="/progress">
               Xem tiến độ
             </ButtonLink>
@@ -76,12 +80,12 @@ export function KanaGamePage() {
                 label,
               }))}
               onChange={setAnswer}
-              disabled={answered}
+              disabled={answered || action.busy}
             />
             {answered ? (
               <>
                 <InlineNotice>
-                  {quiz.answers[quiz.index] === q.correct
+                  {quiz.results[quiz.index]?.passed
                     ? "Đúng rồi!"
                     : "Chưa đúng."}{" "}
                   {q.explanation}
@@ -90,7 +94,7 @@ export function KanaGamePage() {
                   isBusy={action.busy}
                   onClick={() =>
                     action.run(
-                      () => gateway.nextQuiz(),
+                      () => gateway.nextQuiz({ sessionId }),
                       () => setAnswer(null),
                     )
                   }
@@ -104,7 +108,7 @@ export function KanaGamePage() {
                 isBusy={action.busy}
                 onClick={() =>
                   action.run(() =>
-                    gateway.answerQuiz({ answer: Number(answer) }),
+                    gateway.answerQuiz({ sessionId, answer: Number(answer) }),
                   )
                 }
               >
@@ -113,11 +117,11 @@ export function KanaGamePage() {
             )}
           </>
         ) : (
-          <p role="status">Đang chuẩn bị phiên mẫu…</p>
+          <AsyncPanel status={r.status === "ready" ? "empty" : r.status}
+            message={r.status === "ready" ? "Phiên trò chơi chưa có câu hỏi." : r.error}
+            onRetry={r.reload} />
         )}
-        <InlineNotice error>
-          {action.error || (started && r.error)}
-        </InlineNotice>
+        <InlineNotice error>{action.error}</InlineNotice>
       </Card>
     </>
   );

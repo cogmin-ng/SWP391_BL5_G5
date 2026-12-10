@@ -5,46 +5,21 @@ import {
 } from "../../../shared/components/ui/Ui.jsx";
 import { DashboardPanel } from "../components/DashboardPanel.jsx";
 import { DashboardInsights } from "../components/DashboardInsights.jsx";
-import { dueLearningItems, masteryPercent } from "../../learning/index.js";
-import { vietnamDay, formatDate } from "../../../shared/utils/formatDate.js";
+import { formatDate } from "../../../shared/utils/formatDate.js";
 import styles from "./LearnerDashboardPage.module.css";
 
 export function LearnerDashboardPage() {
-  const learning = useResource("listLearning");
-  const classes = useResource("listClasses", false);
+  const learning = useResource("getLearnerDashboard");
   const { user } = useGateway();
   const data = learning.data;
-  const { level, goal } = user.settings;
-  const due = data ? dueLearningItems(data).length : 0;
-  const items = data?.items.filter(
-    (item) => item.level === level && ["kanji", "word"].includes(item.kind),
-  ) || [];
-  const percent = masteryPercent(items, data?.progress);
-  const mastered = items.filter((item) => (data?.progress[item.id]?.level || 0) >= 4).length;
-  const started = items.filter((item) => (data?.progress[item.id]?.level || 0) > 0).length;
-  const achieved = data ? new Set(data.activity
-    .filter((entry) => entry.day === vietnamDay(data.now) && entry.passed && entry.itemId)
-    .map((entry) => entry.itemId)).size : 0;
-  const topic = data?.topics
-    .filter((entry) => entry.level === level)
-    .toSorted((a, b) => a.order - b.order)
-    .find((entry) => {
-      const progress = masteryPercent(
-        items.filter((item) => item.topicId === entry.id), data.progress,
-      );
-      return progress !== null && progress < 100;
-    });
-  const upcoming = classes.data
-    ?.flatMap((entry) => entry.nextAssignment
-      ? [{ ...entry.nextAssignment, className: entry.name }]
-      : [])
-    .sort((a, b) => a.deadline.localeCompare(b.deadline));
+  const { level = user.settings?.level, goal, achieved, due, percent, masteryCounts,
+    topic, upcoming, classCount, streak, bestStreak, xp } = data || {};
 
   return (
     <>
       <PageHeader
         title="Hôm nay của bạn"
-        description={`Chào ${user.name.split(" ").at(-1)}! Bạn đang học JLPT ${level}.`}
+        description={`Chào ${user.name.split(" ").at(-1)}!${level ? ` Cấp đang học · ${level}` : ""}`}
       />
       {data ? (
         <>
@@ -80,9 +55,7 @@ export function LearnerDashboardPage() {
               </ButtonLink>
             </Card>
             <Card title="Hạn nộp gần nhất">
-              {!classes.data ? (
-                <AsyncPanel {...classes} message={classes.error} onRetry={classes.reload} />
-              ) : upcoming.length ? (
+              {upcoming.length ? (
                 upcoming.map((assignment) => (
                   <div key={assignment.id} className={ui.listRow}>
                     <div>
@@ -97,9 +70,9 @@ export function LearnerDashboardPage() {
                 ))
               ) : (
                 <>
-                  <p>{classes.data.length ? "Bạn không có bài giao nào sắp đến hạn." : "Tham gia lớp để xem bài giao từ giáo viên."}</p>
+                  <p>{classCount ? "Bạn không có bài giao nào sắp đến hạn." : "Tham gia lớp để xem bài giao từ giáo viên."}</p>
                   <ButtonLink variant="secondary" to="/classes">
-                    {classes.data.length ? "Xem lớp học" : "Tham gia lớp"}
+                    {classCount ? "Xem lớp học" : "Tham gia lớp"}
                   </ButtonLink>
                 </>
               )}
@@ -107,18 +80,18 @@ export function LearnerDashboardPage() {
           </div>
           <DashboardPanel
             metrics={[
-              { label: "Chuỗi ngày học", value: `${user.streak || 0} ngày`, to: "/progress", link: `Kỷ lục ${user.bestStreak || 0} ngày` },
+              { label: "Chuỗi ngày học", value: `${streak} ngày`, to: "/progress", link: `Kỷ lục ${bestStreak} ngày` },
               { label: `Đã thuộc cấp ${level}`, value: percent === null ? "Chưa có mục học" : `${percent}%`, to: "/progress", link: "Xem tiến độ" },
-              { label: "Điểm kinh nghiệm", value: `${user.xp || 0} XP`, to: "/progress", link: `Cấp người học ${Math.floor((user.xp || 0) / 500) + 1}` },
+              { label: "Điểm kinh nghiệm", value: `${xp} XP`, to: "/progress", link: `Cấp người học ${Math.floor(xp / 500) + 1}` },
             ]}
           />
           <DashboardInsights
             title={`Mức thuộc Kanji và từ vựng ${level}`}
             description="Số mục của cấp đang học theo mức độ ghi nhớ."
             series={[
-              { label: "Đã thuộc", value: mastered },
-              { label: "Đang học", value: started - mastered },
-              { label: "Chưa bắt đầu", value: items.length - started },
+              { label: "Đã thuộc", value: masteryCounts[0] },
+              { label: "Đang học", value: masteryCounts[1] },
+              { label: "Chưa bắt đầu", value: masteryCounts[2] },
             ]}
             source="Tính trên Kanji và từ vựng của cấp đang chọn. Mức 4 trở lên là đã thuộc, mức 1–3 là đang học, mức 0 hoặc chưa có tiến độ là chưa bắt đầu."
             usage="Xem phần kiến thức còn cần luyện để chọn giữa ôn mục đến hạn và học chặng tiếp theo."

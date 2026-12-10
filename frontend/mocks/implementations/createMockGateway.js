@@ -7,6 +7,7 @@ import { examActions } from "./exams.js";
 import { classActions } from "./classes.js";
 import { contentActions } from "./content.js";
 import { managementActions } from "./management.js";
+import { learnerDashboardSnapshot } from "../../src/features/dashboard/model/dashboardContract.js";
 /** One injected implementation. Mock permissions are for review, never security. */
 const sessionKey = "komorebi:remembered-demo-session";
 const rememberDurationMs = 7 * 24 * 60 * 60 * 1000;
@@ -108,6 +109,9 @@ export function createMockGateway(initialScenario = "guest", { rememberStorage }
     ...examActions(ctx),
     ...contentActions(ctx),
     ...managementActions(ctx),
+    getLearnerDashboard() {
+      return learnerDashboardSnapshot(actions.listLearning(), actions.listClasses(false), gateway.session());
+    },
   });
   let actions = buildActions();
   const gateway = {
@@ -180,6 +184,9 @@ export function createMockGateway(initialScenario = "guest", { rememberStorage }
     "listLearning",
     "listKana",
     "getLearningProgress",
+    "getLearnerDashboard",
+    "getReviewQueue",
+    "listGrammar",
     "getItem",
     "getGrammar",
     "getQuiz",
@@ -202,6 +209,7 @@ export function createMockGateway(initialScenario = "guest", { rememberStorage }
     "moderationData",
     "listResources",
     "pronunciationData",
+    "previewPronunciation",
     "teacherSummary",
   ]);
   for (const name of Object.keys(actions))

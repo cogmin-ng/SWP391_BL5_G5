@@ -8,8 +8,13 @@ function browserStorage() {
     return undefined;
   }
 }
-const defaultGateway = createMockGateway("guest", { rememberStorage: browserStorage() });
-export function AppProviders({ children, gateway = defaultGateway }) {
+let defaultGateway;
+function getDemoGateway() {
+  defaultGateway ??= createMockGateway("guest", { rememberStorage: browserStorage() });
+  return defaultGateway;
+}
+
+export function AppProviders({ children, gateway = getDemoGateway() }) {
   const revision = useSyncExternalStore(gateway.subscribe, gateway.getSnapshot);
   const value = useMemo(
     () => ({ gateway, revision, user: gateway.session() }),

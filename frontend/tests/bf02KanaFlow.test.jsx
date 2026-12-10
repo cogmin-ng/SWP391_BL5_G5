@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { AppRouter } from "../src/app/router.jsx";
 import { AppProviders } from "../src/app/providers.jsx";
-import { createHttpGateway } from "../src/app/httpGateway.js";
+import { createBf02DraftGateway } from "./fixtures/bf02DraftGateway.js";
 import { createMockGateway } from "../mocks/implementations/createMockGateway.js";
 import { matchesStroke } from "../src/features/writing/model/strokeRecognition.js";
 import { addDays, vietnamDay } from "../src/shared/utils/formatDate.js";
@@ -134,7 +134,7 @@ describe("BF-02 Kana → chi tiết → viết → tiến độ", () => {
         default: throw new Error(`Unexpected request: ${input}`);
       }
     });
-    const gateway = createHttpGateway({ user: { id: "1", role: "Learner", name: "An" },
+    const gateway = createBf02DraftGateway({ user: { id: "1", role: "Learner", name: "An" },
       accessToken: "sample-token", fetchImpl });
     const { user, pad } = await openWriting(gateway);
     draw(pad, { x: 20, y: 55 }, { x: 90, y: 55 });

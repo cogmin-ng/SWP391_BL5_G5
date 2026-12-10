@@ -1,5 +1,7 @@
 # Bàn giao theo năm luồng
 
+Các bài test BF-02 có [fixture HTTP theo bản nháp v0.3](../tests/fixtures/bf02DraftGateway.js). Fixture chỉ chạy với phản hồi được inject trong test. Hợp đồng chính thức còn cần nhóm phê duyệt trước khi kết nối REST API.
+
 | Flow | Frontend hiện có / contract | Mock | Reserved API / backend tiếp theo |
 |---|---|---|---|
 | BF-01 | account, administration, notifications, teachers; pages/components và model/contract.js | auth.js, management.js, accounts.mock.js | từng feature/api + shared/api/auth: session, OTP, OAuth, RBAC, deletion, notifications, audit, Teacher approval |
