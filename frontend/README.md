@@ -40,4 +40,10 @@ docs/                    coverage, review, gaps, handoff và evidence
 
 Bàn giao: [tiến độ](docs/implementation-plan.md), [67UI](docs/screen-coverage.md), [57component](docs/component-map.md), [luồng](docs/screen-flow-review.md), [OPEN/gaps](docs/functionality-gap-review.md), [review kiến trúc](docs/source-structure-review.md), [API reserved](docs/reserved-folders.md), [5BF](docs/feature-handoff.md), [UI review](docs/ui-review.md), [kết quả kiểm tra](docs/verification-results.md), [báo cáo15mục](docs/delivery-report.md).
 
-Khung tô dùng dữ liệu KanjiVG cho 177 chữ mẫu. Xem [ghi công và giấy phép](src/features/writing/model/kanjivg-NOTICE.md). Phản hồi chấm nét vẫn mô phỏng. Audio, quy tắc Thử thách và Đấu nhóm, cùng cấu trúc đề đầy đủ đang được theo dõi trong [danh sách quyết định](docs/functionality-gap-review.md).
+## BF-02 Bảng Kana, chi tiết chữ, luyện viết và tiến độ
+
+Mở `/kana` với kịch bản Learner, chọn một chữ, mở Luyện viết và chọn Nhớ viết. Sau khi hoàn thành lượt, chọn **Xem tiến độ** để thấy chữ vừa luyện, mức thuộc và hạn ôn. Guest thử viết trong phiên mà không tạo lượt lưu. Dữ liệu phát âm Kana có sẵn trong bản mock và được ghi công tại `/credits`. Bộ chấm nét so vị trí, thứ tự, hướng và hình dạng với [dữ liệu KanjiVG](src/features/writing/model/kanjivg-NOTICE.md).
+
+Chạy `npm.cmd test -- tests/bf02KanaFlow.test.jsx` để kiểm thử cùng luồng với cả mock và phản hồi HTTP mẫu.
+
+[HttpGateway](src/app/httpGateway.js) hỗ trợ bốn màn này qua `/kana`, `/characters/{id}`, `/writing-attempts`, `/me/mastery`, `/me/progress` và `/me/xp`. Khi có backend, truyền `createHttpGateway({ user, accessToken, baseUrl })` vào prop `gateway` của `App` rồi mở `/kana`. `user` dùng dạng phiên frontend hiện tại, ví dụ `role: "Learner"`. Bản chạy mặc định vẫn dùng MockGateway. [Bài kiểm thử HTTP](tests/bf02KanaFlow.test.jsx) ghi lại response mẫu cho những schema chưa chi tiết trong API v0.3. Backend cần xác minh nét và trả kết quả lưu chính thức. Xem [danh sách quyết định](docs/functionality-gap-review.md) cho thời lượng Thử thách và các phần ngoài bốn màn này.
