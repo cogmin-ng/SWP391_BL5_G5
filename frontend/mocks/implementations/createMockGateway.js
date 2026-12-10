@@ -178,6 +178,7 @@ export function createMockGateway(initialScenario = "guest", { rememberStorage }
   ctx.onChange = emit;
   const reads = new Set([
     "listLearning",
+    "listKana",
     "getItem",
     "getGrammar",
     "getQuiz",
@@ -217,7 +218,7 @@ export function createMockGateway(initialScenario = "guest", { rememberStorage }
           }[s.failure],
           s.failure,
         );
-      const result = actions[name](...args);
+      const result = await actions[name](...args);
       if (!reads.has(name)) emit();
       return structuredClone(result);
     };

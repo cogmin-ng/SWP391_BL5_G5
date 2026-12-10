@@ -13,7 +13,7 @@ import {
 import { DictionaryBrowser } from "../components/DictionaryBrowser.jsx";
 export function KanaPage() {
   const { user } = useGateway();
-  const resource = useResource("listLearning");
+  const resource = useResource("listKana");
   const [table, setTable] = useState("hiragana");
   const [group, setGroup] = useState("basic");
   const data = resource.data;

@@ -22,12 +22,13 @@ export function DictionaryBrowser({
     );
   return (
     <div className={kana ? styles.kana : styles.items}>
-      {items.map((item) =>
+      {items.map((item, index) =>
         kana ? (
           <Link
             className={styles.tile}
             key={item.id}
             to={`/characters/${item.id}`}
+            style={item.row !== items[index - 1]?.row ? { gridColumnStart: 1 } : undefined}
           >
             <span lang="ja" className={styles.letter}>
               {item.text}

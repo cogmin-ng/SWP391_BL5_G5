@@ -81,34 +81,41 @@ export function learningActions(ctx) {
     ctx.updateAssignments?.();
     return result;
   }
+  function listLearning() {
+    const a = ctx.user();
+    const canLearn = ["Learner", "Teacher"].includes(a?.role);
+    return {
+      items: structuredClone(s.items),
+      topics: structuredClone(s.topics),
+      grammar: s.grammar
+        .map((g) => ({
+          ...g,
+          current: ctx.currentGrammar(g),
+          versions: undefined,
+        }))
+        .filter((g) => g.current),
+      progress: canLearn ? structuredClone(s.progress[a.id] || {}) : {},
+      user: ctx.publicUser(a),
+      now: now(),
+      activity: canLearn ? s.activity.filter((x) => x.userId === a.id) : [],
+    };
+  }
   return {
-    listLearning() {
-      const a = ctx.user();
-      const canLearn = ["Learner", "Teacher"].includes(a?.role);
-      return {
-        items: structuredClone(s.items),
-        topics: structuredClone(s.topics),
-        grammar: s.grammar
-          .map((g) => ({
-            ...g,
-            current: ctx.currentGrammar(g),
-            versions: undefined,
-          }))
-          .filter((g) => g.current),
-        progress: canLearn ? structuredClone(s.progress[a.id] || {}) : {},
-        user: ctx.publicUser(a),
-        now: now(),
-        activity: canLearn ? s.activity.filter((x) => x.userId === a.id) : [],
-      };
+    listLearning,
+    listKana() {
+      const { items, progress } = listLearning();
+      return { items: items.filter((item) => item.kind === "kana"), progress };
     },
-    getItem(itemId) {
+    async getItem(itemId) {
       const item = s.items.find((i) => i.id === itemId);
       if (!item) fail("Không tìm thấy mục học.", "unavailable");
       if (item.kind === "word") need(["Learner", "Teacher"]);
       else if (ctx.user() && !["Learner", "Teacher"].includes(ctx.user().role))
         fail("Không có quyền học.", "forbidden");
+      const { default: strokeGuides } = await import("../../src/features/writing/model/kanjivg-paths.json");
       return {
         ...item,
+        strokePaths: strokeGuides[item.text],
         related: s.items
           .filter(
             (i) => i.topicId && i.topicId === item.topicId && i.id !== item.id,

@@ -28,6 +28,15 @@ export function CreditsPage() {
           <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.
           Komorebi trích đường nét theo thứ tự gốc và đánh dấu điểm bắt đầu trên khung viết.
         </p>
+        <h2>Nguồn phát âm Kana</h2>
+        <p>
+          Bản thu của <a href="https://funjapaneselearning.com/">FUN Japanese Learning</a>,
+          do Arsalan Anwari tập hợp trong{" "}
+          <a href="https://huggingface.co/datasets/arsalan-anwari/kana-sounds">Kana Sounds</a>,
+          theo giấy phép{" "}
+          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+          Các tệp MP3 được dùng nguyên bản.
+        </p>
         <h2>Nguồn dự kiến theo requirement</h2>
         <ul>
           <li>
