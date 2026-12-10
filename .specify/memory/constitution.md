@@ -1,6 +1,6 @@
 # Hiến pháp dự án — Ứng dụng học tiếng Nhật JLPT N5–N4 (SWP391-G6)
 
-**Phiên bản:** 1.0.0-draft · **Ngày:** 10/12/2026 · **Trạng thái:** NHÁP, chờ cả 5 thành viên approve PR. Merge xong đổi thành 1.0.0.
+**Phiên bản:** 1.0.0 · **Ngày:** 10/12/2026 · **Trạng thái:** Có hiệu lực từ khi PR #4 được merge vào `main` (10/12/2026).
 **Nguồn:** `docs/requirements/requirement-v1.3.md`, yêu cầu của giảng viên, playbook "Spec-Driven & Agent-Driven Development" (chương 13–14).
 
 Hiến pháp chỉ giữ luật áp cho **mọi** tính năng, mọi bảng, mọi API. Quy tắc riêng của một luồng (BR-13 Leitner, BR-14 chấm nét, BR-25 thang điểm, BR-30 lớp 50 người, BR-04 khóa 15 phút, BR-27 phiên bản ngữ pháp…) nằm trong spec của luồng đó.
@@ -107,3 +107,4 @@ Có VIOLATION ở lớp 1 thì không được báo xong.
 | Phiên bản | Ngày | Thay đổi |
 |---|---|---|
 | 1.0.0-draft | 10/12/2026 | Bản nháp đầu, lọc từ requirement v1.3 và hướng dẫn quy trình SDD/ADD của nhóm |
+| 1.0.0 | 10/12/2026 | Có hiệu lực sau khi PR #4 được merge. Nội dung luật không đổi so với bản nháp |
