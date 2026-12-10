@@ -45,6 +45,7 @@ frontend/                         React + Vite, chạy mock hoặc API (VITE_DAT
 ## Quyết định
 
 - 09/12/2026: PostgreSQL 16, stack React + Java Spring Boot, cloud đề xuất Azure for Students.
+- 10/12/2026: Tên sản phẩm là **Komorebi**.
 
 ## Đề xuất (chờ nhóm chốt)
 
@@ -52,11 +53,10 @@ frontend/                         React + Vite, chạy mock hoặc API (VITE_DAT
 - 10/12/2026: Giữ frontend prototype trên `main` (test đủ 5 luồng); chỉ sửa lớp `features/*/api` cho khớp OpenAPI.
 - 10/12/2026: Chưa deploy CSDL; hoàn thiện spec, OpenAPI và khung backend trước.
 
-## Câu hỏi mở
+## Câu hỏi mở (đã có đề xuất, chờ nhóm chốt)
 
-- Tên sản phẩm: frontend dùng "Komorebi", `data-model.md` ghi "Kakeru". Nhóm chốt một tên.
-- Có dùng nhánh `develop` không, hay PR thẳng vào `main`.
-- Quy ước ID trong API là chuỗi (ENG-04) cần các luồng xác nhận khi viết OpenAPI.
+- Nhánh: đề xuất **không dùng `develop`**. PR thẳng vào `main` có bảo vệ (GIT-01, GIT-02). Trước mỗi buổi trình bày, gắn tag (ví dụ `demo-2026-12-10`) để luôn có bản demo ổn định. Lý do: nhóm 5 người, đã có CI ở mỗi PR; thêm `develop` là thêm một bước merge mà không thêm lớp kiểm nào.
+- ID trong API: đề xuất **trả về dạng chuỗi** (ENG-04). CSDL vẫn là `BIGINT`; OpenAPI khai `type: string`; backend Spring Boot chuyển `Long` sang chuỗi khi trả JSON. Lý do: frontend đã dùng ID chuỗi (mock, BF-04 kiểm `exam_attempt_id` phải là chuỗi, BF-03); JavaScript làm tròn số lớn hơn 2^53.
 
 ## Bài học
 

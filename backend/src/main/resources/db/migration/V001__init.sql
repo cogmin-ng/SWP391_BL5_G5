@@ -1,5 +1,5 @@
 -- =====================================================================
--- Kakeru — Ứng dụng học tiếng Nhật JLPT N5–N4 (SWP391-G6)
+-- Komorebi — Ứng dụng học tiếng Nhật JLPT N5–N4 (SWP391-G6)
 -- V001__init.sql — CSDL phase 1, bản gọn: 25 bảng, không trigger.
 -- DB first: file này là nguồn sự thật. PostgreSQL 16 (Azure Flexible Server).
 -- Nguồn: "Đặc tả requirement … JLPT N5–N4" v1.3 (08/12/2026), Must + Should.

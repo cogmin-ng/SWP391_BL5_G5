@@ -1,6 +1,6 @@
 # Hướng dẫn deploy CSDL lên Azure
 
-**Dự án:** Kakeru — JLPT N5–N4 (SWP391-G6) · **Thiết kế CSDL:** Lê Thành Tuyên · **Cập nhật:** 09/12/2026
+**Dự án:** Komorebi — JLPT N5–N4 (SWP391-G6) · **Thiết kế CSDL:** Lê Thành Tuyên · **Cập nhật:** 09/12/2026
 **Người làm:** bạn phụ trách deploy · **Thời gian:** khoảng 45–60 phút
 
 Đọc thêm khi cần: `specs/001-database/data-model.md` (thiết kế 25 bảng), `specs/001-database/erd/erd-overview.png`.

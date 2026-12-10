@@ -9,7 +9,7 @@
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(21.6 980.02)">
 <title>overview</title>
 <polygon fill="#fefdfc" stroke="transparent" points="-21.6,21.6 -21.6,-980.02 734.6,-980.02 734.6,21.6 -21.6,21.6"/>
-<text text-anchor="middle" x="356.5" y="-936.82" font-family="DejaVu Sans" font-size="22.00">ERD tổng quan — 25 bảng, 60 khóa ngoại (Kakeru JLPT N5–N4)</text>
+<text text-anchor="middle" x="356.5" y="-936.82" font-family="DejaVu Sans" font-size="22.00">ERD tổng quan — 25 bảng, 60 khóa ngoại (Komorebi JLPT N5–N4)</text>
 <g id="clust1" class="cluster">
 <title>cluster_bf01</title>
 <path fill="#fefdfc" stroke="#d8d7d6" d="M421.5,-379.42C421.5,-379.42 671.5,-379.42 671.5,-379.42 677.5,-379.42 683.5,-385.42 683.5,-391.42 683.5,-391.42 683.5,-496.42 683.5,-496.42 683.5,-502.42 677.5,-508.42 671.5,-508.42 671.5,-508.42 421.5,-508.42 421.5,-508.42 415.5,-508.42 409.5,-502.42 409.5,-496.42 409.5,-496.42 409.5,-391.42 409.5,-391.42 409.5,-385.42 415.5,-379.42 421.5,-379.42"/>

@@ -1,6 +1,6 @@
 # Data model — CSDL phase 1 (bản gọn 25 bảng)
 
-**Dự án:** Kakeru — Ứng dụng học tiếng Nhật JLPT N5–N4 (SWP391-G6)
+**Dự án:** Komorebi — Ứng dụng học tiếng Nhật JLPT N5–N4 (SWP391-G6)
 **Nguồn yêu cầu:** Đặc tả requirement v1.3 (08/12/2026), phạm vi Must + Should
 **Người thiết kế CSDL:** Lê Thành Tuyên · **Ngày:** 09/12/2026
 **Hệ quản trị:** PostgreSQL 16 (Azure Database for PostgreSQL Flexible Server)
